@@ -65,8 +65,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ meta, isLight, onClose }
         </p>
         <p className="mt-2">
           Counts are aggregated directly by the NYC Open Data API; individual requests are not stored. ZIP codes are
-          shown as Modified ZIP Code Tabulation Areas (MODZCTA), which group a few small ZIPs together. Population for
-          per-capita rates comes from the population estimates included with the MODZCTA boundary file.
+          shown as Modified ZIP Code Tabulation Areas (MODZCTA), which group a few small ZIPs together. Boundaries and
+          ACS-based population estimates (<code>pop_est</code>) come from NYC DOHMH&apos;s{' '}
+          <a className={link} href="https://data.cityofnewyork.us/d/pri4-ifjk" target="_blank" rel="noreferrer">
+            Modified Zip Code Tabulation Areas (MODZCTA)
+          </a>{' '}
+          dataset on NYC Open Data.
         </p>
 
         <h3 className={h}>Complaint types</h3>
@@ -118,7 +122,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ meta, isLight, onClose }
         </ul>
 
         <p className={`mt-5 text-[11px] ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-          A Columbia University EDAV project for the NYC Open Data Project Gallery.
+          Built by Minh Le and Matthew Wolf — a Columbia University EDAV project for the NYC Open Data Project Gallery.
         </p>
       </div>
     </div>

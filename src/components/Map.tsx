@@ -67,14 +67,14 @@ function choroplethColorExpr(breaks: number[], isLight: boolean): maplibregl.Exp
   ] as unknown as maplibregl.ExpressionSpecification;
 }
 
-function choroplethOpacityExpr(borough: Borough): maplibregl.ExpressionSpecification {
+function choroplethOpacityExpr(borough: Borough, isLight: boolean): maplibregl.ExpressionSpecification {
   return [
     'case',
     ['boolean', ['feature-state', 'hover'], false],
     0.92,
     borough === 'All' ? true : ['==', ['get', 'borough'], borough],
     0.75,
-    0.12,
+    isLight ? 0.12 : 0.24,
   ] as unknown as maplibregl.ExpressionSpecification;
 }
 
@@ -143,7 +143,7 @@ export const Map: React.FC<MapProps> = (props) => {
     if (!map.getLayer('zip-choropleth')) return;
     const { breaks, mapStyle, selectedBorough } = latest.current;
     map.setPaintProperty('zip-choropleth', 'fill-color', choroplethColorExpr(breaks, mapStyle === 'light'));
-    map.setPaintProperty('zip-choropleth', 'fill-opacity', choroplethOpacityExpr(selectedBorough));
+    map.setPaintProperty('zip-choropleth', 'fill-opacity', choroplethOpacityExpr(selectedBorough, mapStyle === 'light'));
   };
 
   const applyGrid = (map: maplibregl.Map) => {
@@ -156,8 +156,12 @@ export const Map: React.FC<MapProps> = (props) => {
     const { cellMax, t1, t2 } = gridScale(grid);
     if (map.getLayer('311-heatmap')) {
       map.setPaintProperty('311-heatmap', 'heatmap-weight', ['min', 1, ['/', ['get', 'n'], cellMax]]);
-      // More cells = more overlap; damp intensity so dense selections don't saturate to solid red
-      const k = Math.min(1.2, Math.max(0.12, Math.sqrt(1500 / Math.max(1, grid.features.length))));
+      // More cells and higher per-cell counts (e.g. 12-mo windows) = more overlap; damp intensity to avoid saturation
+      const nCells = Math.max(1, grid.features.length);
+      const total = grid.features.reduce((s, f) => s + f.properties.n, 0);
+      const cellDamp = Math.sqrt(1500 / nCells);
+      const countDamp = Math.min(1, Math.sqrt(15 / Math.max(1, total / nCells)));
+      const k = Math.min(1.2, Math.max(0.1, cellDamp * countDamp));
       map.setPaintProperty('311-heatmap', 'heatmap-intensity', [
         'interpolate', ['linear'], ['zoom'], 9, 0.6 * k, 12, 1.2 * k, 15, 2.5 * k,
       ]);
@@ -198,7 +202,7 @@ export const Map: React.FC<MapProps> = (props) => {
         layout: { visibility: currentViz === 'choropleth' ? 'visible' : 'none' },
         paint: {
           'fill-color': choroplethColorExpr(latest.current.breaks, isLight),
-          'fill-opacity': choroplethOpacityExpr(currentBoro),
+          'fill-opacity': choroplethOpacityExpr(currentBoro, isLight),
         },
       });
     }
@@ -351,7 +355,7 @@ export const Map: React.FC<MapProps> = (props) => {
             0.8, 'rgba(249, 115, 22, 0.92)',
             1, 'rgba(239, 68, 68, 0.98)',
           ],
-          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 14, 12, 24, 15, 42],
+          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 14, 12, 24, 14, 48, 16, 90],
           'heatmap-opacity': 0.85,
         },
       });
