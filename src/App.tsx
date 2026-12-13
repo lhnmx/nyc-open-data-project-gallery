@@ -16,7 +16,6 @@ const DEFAULT_FILTERS: Omit<FilterState, 'mapStyle' | 'month'> = {
   category: 'Rodent / Pest',
   period: 'month',
   metric: 'rate',
-  vizMode: 'choropleth',
 };
 
 // Read once at startup; month/category are validated after meta.json loads
@@ -92,7 +91,6 @@ export function App() {
       {/* 1. Map Canvas */}
       <Map
         mapStyle={filters.mapStyle}
-        vizMode={filters.vizMode}
         sidebarOpen={sidebarOpen}
         selectedBorough={filters.borough}
         selectedZip={filters.selectedZip}
@@ -100,10 +98,8 @@ export function App() {
         metric={filters.metric}
         zipStats={mapData.zipStats}
         breaks={mapData.breaks}
-        grid={mapData.grid}
         periodLabel={label}
         categoryLabel={categoryLabel}
-        gridSize={meta?.gridSize ?? 0.002}
         loading={!meta || mapData.loading}
         onSelectBorough={selectBorough}
         onSelectZip={selectZip}

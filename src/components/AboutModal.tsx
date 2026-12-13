@@ -101,10 +101,6 @@ export const AboutModal: React.FC<AboutModalProps> = ({ meta, isLight, onClose }
             Colors use one scale for the whole timeline, so you can play through the months and see real change —
             seasonal patterns included.
           </li>
-          <li>
-            Heatmap and cluster views place complaints on a ~
-            {meta ? Math.round((meta.gridSize * 111_000) / 10) * 10 : 220}m grid, not at exact addresses.
-          </li>
         </ul>
 
         <h3 className={h}>Caveats</h3>

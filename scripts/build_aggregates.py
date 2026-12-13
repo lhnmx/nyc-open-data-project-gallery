@@ -6,15 +6,10 @@ All heavy lifting happens server-side via SoQL $group, so we never download raw 
 Outputs (in public/data/):
   meta.json               months, categories, last-updated, monthly city/borough totals
   zip_month_counts.json   {category_slug: {"YYYY-MM": {modzcta: count}}}
-  grid/<slug>/<YYYY-MM>.json   [[lng, lat, count, boro_code], ...] complaints snapped to a GRID_SIZE
-                               grid (heatmap / cluster views). boro_code matches BoroCode in
-                               nyc_boroughs.geojson (1=Manhattan 2=Bronx 3=Brooklyn 4=Queens
-                               5=Staten Island, 0=unspecified)
   zip_index.json          ZIP search index (count = default category, last 12 full months)
 
 Usage:
-  python scripts/build_aggregates.py            # incremental: only re-fetches recent grid months
-  python scripts/build_aggregates.py --full     # rebuild every grid month
+  python scripts/build_aggregates.py
   python scripts/build_aggregates.py --workers 8   # parallel requests (default: 6 with token, 1 without)
 """
 
@@ -28,12 +23,8 @@ import socrata
 from categories import CATEGORIES
 
 OUT = socrata.OUTPUT_DIR
-GRID_SIZE = 0.002  # degrees (~170m x 220m in NYC)
 START_MONTH = "2020-01"
-REFRESH_RECENT_MONTHS = 2  # grid months always re-fetched in incremental mode (data lags)
 DEFAULT_CATEGORY = "rodent-pest"
-
-BORO_CODES = {"Manhattan": 1, "Bronx": 2, "Brooklyn": 3, "Queens": 4, "Staten Island": 5}
 
 BOROUGHS = {
     "MANHATTAN": "Manhattan",
@@ -134,30 +125,6 @@ def build_totals(cat: dict) -> dict:
     return totals
 
 
-def build_grid_month(cat: dict, ym: str) -> list[list[float]]:
-    rows = socrata.query(
-        {
-            "$select": f"snap_to_grid(location, {GRID_SIZE}) AS cell, borough, count(*) AS n",
-            "$where": f"({cat['where']}) AND location IS NOT NULL "
-            f"AND created_date >= '{ym}-01' AND created_date < '{next_month(ym)}-01'",
-            "$group": "cell, borough",
-            "$limit": str(socrata.PAGE_SIZE),
-        }
-    )
-    if len(rows) >= socrata.PAGE_SIZE:
-        raise RuntimeError(f"grid result truncated for {cat['slug']} {ym}; increase GRID_SIZE")
-    cells = []
-    for r in rows:
-        cell = r.get("cell")
-        if not cell:
-            continue
-        lng, lat = cell["coordinates"]
-        boro = BORO_CODES.get(BOROUGHS.get(str(r.get("borough") or "").upper(), ""), 0)
-        cells.append([round(lng, 4), round(lat, 4), int(r["n"]), boro])
-    cells.sort(key=lambda c: -c[2])
-    return cells
-
-
 def write_json(path: Path, data) -> None:
     # Write to a temp file then rename, so an interrupted run never leaves a truncated file
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -191,8 +158,6 @@ def build_zip_index(features: list[dict], zip_counts: dict, months: list[str]) -
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--full", action="store_true", help="re-fetch every grid month")
-    parser.add_argument("--skip-grid", action="store_true", help="only rebuild counts/meta")
     parser.add_argument("--workers", type=int, default=None, help="parallel API requests")
     args = parser.parse_args()
 
@@ -206,21 +171,9 @@ def main() -> None:
     print(f"Months: {months[0]} .. {months[-1]} ({len(months)}), {workers} parallel requests")
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        # 1. ZIP x month and borough x month counts for every category, in parallel
+        # ZIP x month and borough x month counts for every category, in parallel
         count_jobs = {c["slug"]: pool.submit(build_zip_counts, c, lookup) for c in CATEGORIES}
         total_jobs = {c["slug"]: pool.submit(build_totals, c) for c in CATEGORIES}
-
-        # 2. Grid months that are missing (or recent / --full), in parallel
-        grid_jobs = []
-        if not args.skip_grid:
-            recent = set(months[-REFRESH_RECENT_MONTHS:])
-            for cat in CATEGORIES:
-                for ym in months:
-                    path = OUT / "grid" / cat["slug"] / f"{ym}.json"
-                    if path.exists() and not args.full and ym not in recent:
-                        continue
-                    grid_jobs.append((cat["slug"], ym, path, pool.submit(build_grid_month, cat, ym)))
-            print(f"Fetching {len(grid_jobs)} grid months...")
 
         zip_counts: dict = {}
         totals: dict = {}
@@ -231,12 +184,6 @@ def main() -> None:
         for slug, job in total_jobs.items():
             totals[slug] = job.result()
 
-        for i, (slug, ym, path, job) in enumerate(grid_jobs, 1):
-            cells = job.result()
-            write_json(path, cells)
-            if i % 25 == 0 or i == len(grid_jobs):
-                print(f"  grid {i}/{len(grid_jobs)} done ({slug} {ym}: {len(cells):,} cells)")
-
     write_json(OUT / "zip_month_counts.json", zip_counts)
     write_json(
         OUT / "meta.json",
@@ -244,7 +191,6 @@ def main() -> None:
             "lastUpdated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "months": months,
             "partialMonth": last,
-            "gridSize": GRID_SIZE,
             "categories": [{k: c[k] for k in ("label", "slug", "definition")} for c in CATEGORIES],
             "totals": totals,
         },

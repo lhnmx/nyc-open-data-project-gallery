@@ -1,9 +1,7 @@
 /**
  * Loading + aggregation of the static files in public/data/ (built by scripts/build_aggregates.py).
  */
-import type { FeatureCollection, Point } from 'geojson';
 import type {
-  Borough,
   ComplaintCategory,
   Meta,
   Metric,
@@ -19,15 +17,6 @@ export const dataUrl = (path: string) => `${import.meta.env.BASE_URL}data/${path
 
 /** ZIP areas with fewer residents than this get no per-capita rate (parks, airports, etc.) */
 export const MIN_POP_FOR_RATE = 1000;
-
-/** BoroCode in nyc_boroughs.geojson / grid files */
-export const BORO_CODES: Record<Exclude<Borough, 'All'>, number> = {
-  Manhattan: 1,
-  Bronx: 2,
-  Brooklyn: 3,
-  Queens: 4,
-  'Staten Island': 5,
-};
 
 const cache = new Map<string, Promise<unknown>>();
 function loadJson<T>(path: string): Promise<T> {
@@ -46,8 +35,6 @@ function loadJson<T>(path: string): Promise<T> {
 export const loadMeta = () => loadJson<Meta>('meta.json');
 export const loadZipCounts = () => loadJson<ZipMonthCounts>('zip_month_counts.json');
 export const loadZipIndex = () => loadJson<ZipEntry[]>('zip_index.json');
-/** [lng, lat, count, boroCode][] */
-const loadGridMonth = (slug: string, ym: string) => loadJson<[number, number, number, number][]>(`grid/${slug}/${ym}.json`);
 
 // ---------------------------------------------------------------------------
 
@@ -166,53 +153,6 @@ function niceRound(x: number): number {
   if (x >= 10) return Math.round(x);
   if (x >= 1) return Math.round(x * 10) / 10;
   return Math.round(x * 100) / 100;
-}
-
-// ---------------------------------------------------------------------------
-
-export interface GridProps {
-  n: number;
-  boro: number;
-}
-
-/**
- * Merge the grid files for the selected categories x months into one point collection,
- * optionally restricted to one borough. Cells at the same location are summed.
- */
-export async function loadGridFeatures(
-  slugs: string[],
-  months: string[],
-  borough: Borough
-): Promise<FeatureCollection<Point, GridProps>> {
-  const files = await Promise.all(
-    slugs.flatMap((slug) => months.map((ym) => loadGridMonth(slug, ym).catch(() => [])))
-  );
-  const boroFilter = borough === 'All' ? null : BORO_CODES[borough];
-  const merged = new Map<string, [number, number, number, number]>();
-  for (const cells of files) {
-    for (const [lng, lat, n, boro] of cells) {
-      if (boroFilter !== null && boro !== boroFilter) continue;
-      const key = `${lng},${lat},${boro}`;
-      const existing = merged.get(key);
-      if (existing) existing[2] += n;
-      else merged.set(key, [lng, lat, n, boro]);
-    }
-  }
-  return {
-    type: 'FeatureCollection',
-    features: Array.from(merged.values(), ([lng, lat, n, boro]) => ({
-      type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: [lng, lat] },
-      properties: { n, boro },
-    })),
-  };
-}
-
-/** Value at the given percentile (0-1) of an unsorted array. */
-export function percentile(values: number[], p: number): number {
-  if (values.length === 0) return 0;
-  const v = [...values].sort((a, b) => a - b);
-  return v[Math.min(v.length - 1, Math.floor(p * v.length))];
 }
 
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

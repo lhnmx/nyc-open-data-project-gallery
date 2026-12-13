@@ -4,7 +4,7 @@ An interactive web map and dashboard for exploring NYC 311 quality-of-life servi
 
 ## Features
 
-- **Three map views:** Choropleth by Modified ZIP Code Tabulation Area (MODZCTA), spatial heatmap, and clustered point counts on a ~220 m grid (`0.002°`).
+- **Map view:** Choropleth by Modified ZIP Code Tabulation Area (MODZCTA).
 - **Six complaint categories:** Rodent / Pest, Noise - Residential, Heat & Hot Water, Illegal Parking, Blocked Driveway, and Sanitation / Dirty Conditions (plus combined total).
 - **Timeline playback:** Monthly slider from January 2020 onward with 1-month and 12-month rolling windows, using a fixed timeline color scale so seasonal and year-over-year shifts are visible.
 - **Counts & per-capita rates:** Toggle between raw complaint counts and rates per 10,000 residents (suppressing low-population areas such as parks and airports).
@@ -12,7 +12,7 @@ An interactive web map and dashboard for exploring NYC 311 quality-of-life servi
 
 ## Data Sources
 
-1. **[311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/d/erm2-nwe9)** (`erm2-nwe9`) — NYC Open Data / DoITT. Aggregated server-side via Socrata SoQL (`$group`) into static monthly and grid JSON files; individual request rows are not stored in the browser.
+1. **[311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/d/erm2-nwe9)** (`erm2-nwe9`) — NYC Open Data / DoITT. Aggregated server-side via Socrata SoQL (`$group`) into static monthly JSON files; individual request rows are not stored in the browser.
 2. **[Modified Zip Code Tabulation Areas (MODZCTA)](https://data.cityofnewyork.us/d/pri4-ifjk)** (`pri4-ifjk`) — NYC Department of Health and Mental Hygiene (DOHMH). Provides the ZIP-level polygon boundaries and ACS 5-year population estimates (`pop_est`) used for per-capita rates.
 
 ### Caveats
@@ -40,7 +40,5 @@ npm run preview   # preview production build
 Copy `.env.example` to `.env` and set `NYC_OPEN_DATA_APP_TOKEN` (recommended for parallel Socrata requests), then run:
 
 ```bash
-python3 scripts/build_aggregates.py             # incremental refresh (last 2 grid months)
-python3 scripts/build_aggregates.py --skip-grid # counts and metadata only
-python3 scripts/build_aggregates.py --full      # full rebuild of all grid months
+python3 scripts/build_aggregates.py             # rebuild ZIP/borough counts and metadata
 ```

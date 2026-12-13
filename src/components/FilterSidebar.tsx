@@ -9,7 +9,6 @@ import {
   Car,
   Trash2,
   Layers,
-  Map as MapIcon,
   Sun,
   Moon,
   ChevronLeft,
@@ -23,7 +22,7 @@ import {
   Link2,
   Check,
 } from 'lucide-react';
-import { Borough, ComplaintCategory, FilterState, Metric, VizMode, ZipEntry, ZipStat } from '../types';
+import { Borough, ComplaintCategory, FilterState, Metric, ZipEntry, ZipStat } from '../types';
 import { loadZipIndex } from '../data';
 
 interface FilterSidebarProps {
@@ -93,12 +92,6 @@ const CATEGORY_DISPLAY: Partial<Record<ComplaintCategory, string>> = { All: 'All
 const METRIC_OPTIONS: { id: Metric; label: string; icon: React.ReactNode; hint: string }[] = [
   { id: 'rate', label: 'Per 10k residents', icon: <Users className="w-3.5 h-3.5" />, hint: 'Fair comparison between ZIPs of different sizes' },
   { id: 'count', label: 'Total complaints', icon: <Hash className="w-3.5 h-3.5" />, hint: 'Raw number of 311 complaints' },
-];
-
-const VIZ_OPTIONS: { id: VizMode; label: string; icon: React.ReactNode }[] = [
-  { id: 'choropleth', label: 'Choropleth', icon: <MapIcon className="w-3.5 h-3.5" /> },
-  { id: 'heatmap', label: 'Heatmap', icon: <Flame className="w-3.5 h-3.5" /> },
-  { id: 'clusters', label: 'Clusters', icon: <Layers className="w-3.5 h-3.5" /> },
 ];
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -343,20 +336,22 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
         {/* Scrollable Filters Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-5">
-          {/* 1. Visualization Mode */}
+          {/* 1. Metric Toggle */}
           <div>
             <label className={`text-xs font-bold uppercase tracking-wider mb-1.5 block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Map View Layer
+              Metric
             </label>
-            <div className={`grid grid-cols-3 p-1 rounded-lg border gap-1 ${
+            <div className={`grid grid-cols-2 p-1 rounded-lg border gap-1 ${
               isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-800/80 border-slate-700'
             }`}>
-              {VIZ_OPTIONS.map((opt) => {
-                const isSelected = filters.vizMode === opt.id;
+              {METRIC_OPTIONS.map((opt) => {
+                const isSelected = filters.metric === opt.id;
                 return (
                   <button
                     key={opt.id}
-                    onClick={() => setFilters((prev) => ({ ...prev, vizMode: opt.id }))}
+                    onClick={() => setFilters((prev) => ({ ...prev, metric: opt.id }))}
+                    aria-pressed={isSelected}
+                    title={opt.hint}
                     className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-md text-[11px] font-semibold transition ${
                       isSelected
                         ? isLight
@@ -373,42 +368,9 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 );
               })}
             </div>
-
-            {/* Metric toggle (choropleth only) */}
-            {filters.vizMode === 'choropleth' && (
-              <div className="mt-2">
-                <div className={`grid grid-cols-2 p-1 rounded-lg border gap-1 ${
-                  isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-800/80 border-slate-700'
-                }`}>
-                  {METRIC_OPTIONS.map((opt) => {
-                    const isSelected = filters.metric === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        onClick={() => setFilters((prev) => ({ ...prev, metric: opt.id }))}
-                        aria-pressed={isSelected}
-                        title={opt.hint}
-                        className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-md text-[11px] font-semibold transition ${
-                          isSelected
-                            ? isLight
-                              ? 'bg-white text-blue-700 shadow-sm'
-                              : 'bg-slate-700 text-cyan-300 shadow-sm'
-                            : isLight
-                            ? 'text-slate-600 hover:text-slate-900'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.icon}
-                        <span>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="text-[10px] text-slate-400 mt-1 px-0.5">
-                  {METRIC_OPTIONS.find((o) => o.id === filters.metric)?.hint}
-                </p>
-              </div>
-            )}
+            <p className="text-[10px] text-slate-400 mt-1 px-0.5">
+              {METRIC_OPTIONS.find((o) => o.id === filters.metric)?.hint}
+            </p>
           </div>
 
           {/* 2. Interactive Search Box with Suggestions */}

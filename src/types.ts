@@ -10,8 +10,6 @@ export type ComplaintCategory =
   | 'Blocked Driveway'
   | 'Sanitation / Dirty Conditions';
 
-export type VizMode = 'choropleth' | 'heatmap' | 'clusters';
-
 /** 'month' = the selected month only; '12mo' = the 12 months ending with the selected month */
 export type Period = 'month' | '12mo';
 
@@ -28,7 +26,6 @@ export interface FilterState {
   period: Period;
   metric: Metric;
   mapStyle: 'dark' | 'light';
-  vizMode: VizMode;
 }
 
 export interface TimelineMonth {
@@ -61,7 +58,6 @@ export interface Meta {
   lastUpdated: string;
   months: string[];
   partialMonth: string;
-  gridSize: number;
   categories: CategoryMeta[];
   /** totals[slug][ym] = { all, Manhattan, Brooklyn, ... } */
   totals: Record<string, Record<string, Record<string, number>>>;

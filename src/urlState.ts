@@ -1,13 +1,12 @@
 /**
  * Keep the current view in the URL query string so it can be shared or bookmarked.
- *   ?cat=rodent-pest&m=2025-07&p=12mo&metric=count&boro=Brooklyn&zip=11213&view=heatmap&theme=dark
+ *   ?cat=rodent-pest&m=2025-07&p=12mo&metric=count&boro=Brooklyn&zip=11213&theme=dark
  * Defaults are omitted to keep links short.
  */
 import { categorySlugs } from './data';
-import type { Borough, ComplaintCategory, FilterState, Meta, Metric, Period, VizMode } from './types';
+import type { Borough, ComplaintCategory, FilterState, Meta, Metric, Period } from './types';
 
 const BOROUGHS: Borough[] = ['All', 'Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island'];
-const VIEWS: VizMode[] = ['choropleth', 'heatmap', 'clusters'];
 
 export interface UrlState {
   filters: Partial<FilterState>;
@@ -31,8 +30,6 @@ export function readUrl(): UrlState {
     filters.selectedZip = zip;
     filters.searchQuery = zip;
   }
-  const view = q.get('view');
-  if (view && (VIEWS as string[]).includes(view)) filters.vizMode = view as VizMode;
   const theme = q.get('theme');
   if (theme === 'dark' || theme === 'light') filters.mapStyle = theme;
 
@@ -60,7 +57,6 @@ export function writeUrl(filters: FilterState, meta: Meta, defaults: { month: st
   if (filters.metric !== 'rate') q.set('metric', filters.metric);
   if (filters.borough !== 'All') q.set('boro', filters.borough);
   if (filters.selectedZip) q.set('zip', filters.selectedZip);
-  if (filters.vizMode !== 'choropleth') q.set('view', filters.vizMode);
   if (filters.mapStyle !== 'light') q.set('theme', filters.mapStyle);
 
   const search = q.toString();

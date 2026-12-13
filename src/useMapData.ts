@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FeatureCollection, Point } from 'geojson';
 import {
-  GridProps,
   allTimelineValues,
   categorySlugs,
   computeZipStats,
-  loadGridFeatures,
   loadZipCounts,
   loadZipIndex,
   periodMonths,
@@ -21,19 +18,14 @@ export interface MapData {
   months: string[];
   zipStats: Record<string, ZipStat>;
   breaks: number[];
-  grid: FeatureCollection<Point, GridProps> | null;
   loading: boolean;
   error: string | null;
 }
-
-const EMPTY_GRID: FeatureCollection<Point, GridProps> = { type: 'FeatureCollection', features: [] };
 
 /** Derives everything the map needs from the current filters. */
 export function useMapData(meta: Meta | null, filters: FilterState): MapData {
   const [zipCounts, setZipCounts] = useState<ZipMonthCounts | null>(null);
   const [zipIndex, setZipIndex] = useState<ZipEntry[]>([]);
-  const [grid, setGrid] = useState<FeatureCollection<Point, GridProps> | null>(null);
-  const [gridLoading, setGridLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,21 +57,6 @@ export function useMapData(meta: Meta | null, filters: FilterState): MapData {
     [meta, zipCounts, zipIndex, slugs, filters.period, filters.metric]
   );
 
-  // Grid points are only needed for the heatmap / cluster views
-  const needsGrid = filters.vizMode !== 'choropleth';
-  useEffect(() => {
-    if (!needsGrid || slugs.length === 0 || months.length === 0) return;
-    let cancelled = false;
-    setGridLoading(true);
-    loadGridFeatures(slugs, months, filters.borough)
-      .then((fc) => !cancelled && setGrid(fc))
-      .catch((e) => !cancelled && setError(String(e)))
-      .finally(() => !cancelled && setGridLoading(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [needsGrid, slugs, months, filters.borough]);
-
   return {
     zipCounts,
     zipIndex,
@@ -87,8 +64,7 @@ export function useMapData(meta: Meta | null, filters: FilterState): MapData {
     months,
     zipStats,
     breaks,
-    grid: needsGrid ? grid ?? EMPTY_GRID : null,
-    loading: !zipCounts || (needsGrid && gridLoading),
+    loading: !zipCounts,
     error,
   };
 }

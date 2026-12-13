@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import type { FeatureCollection, Point } from 'geojson';
 import { Loader2, RotateCcw } from 'lucide-react';
-import { Borough, Metric, VizMode, ZipStat } from '../types';
-import { GridProps, dataUrl, escapeHtml, loadZipIndex, percentile } from '../data';
+import { Borough, Metric, ZipStat } from '../types';
+import { dataUrl, escapeHtml, loadZipIndex } from '../data';
 
 interface MapProps {
   mapStyle: 'dark' | 'light';
-  vizMode: VizMode;
   sidebarOpen: boolean;
   selectedBorough: Borough;
   selectedZip?: string | null;
@@ -15,10 +13,8 @@ interface MapProps {
   metric: Metric;
   zipStats: Record<string, ZipStat>;
   breaks: number[];
-  grid: FeatureCollection<Point, GridProps> | null;
   periodLabel: string;
   categoryLabel: string;
-  gridSize: number;
   loading?: boolean;
   onSelectBorough?: (borough: Borough) => void;
   onSelectZip?: (zip: string, boro?: string) => void;
@@ -44,8 +40,6 @@ const NON_RESIDENTIAL_ZIP = '99999';
 
 /** Sidebar width (Tailwind w-96) — keeps fly-to targets centered in the visible map area */
 const SIDEBAR_PX = 384;
-
-const gridMeters = (gridSize: number) => Math.round((gridSize * 111_000) / 10) * 10;
 
 /** Sequential choropleth palette, lightest to darkest */
 const CHORO_COLORS = ['#fef08a', '#fcd34d', '#fb923c', '#f87171', '#dc2626'];
@@ -81,20 +75,9 @@ function choroplethOpacityExpr(borough: Borough, isLight: boolean): maplibregl.E
 const formatValue = (v: number, metric: Metric) =>
   metric === 'count' ? Math.round(v).toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
 
-/** Scale numbers for the heatmap / clusters derived from the current grid. */
-function gridScale(grid: FeatureCollection<Point, GridProps> | null) {
-  const ns = grid ? grid.features.map((f) => f.properties.n) : [];
-  const total = ns.reduce((a, b) => a + b, 0);
-  const cellMax = Math.max(2, percentile(ns, 0.97));
-  const t1 = Math.max(2, Math.round(total / 150));
-  const t2 = Math.max(t1 + 1, Math.round(total / 30));
-  return { total, cellMax, t1, t2 };
-}
-
 export const Map: React.FC<MapProps> = (props) => {
   const {
     mapStyle,
-    vizMode,
     sidebarOpen,
     selectedBorough,
     selectedZip,
@@ -102,7 +85,6 @@ export const Map: React.FC<MapProps> = (props) => {
     metric,
     zipStats,
     breaks,
-    grid,
     periodLabel,
     categoryLabel,
     loading,
@@ -146,39 +128,8 @@ export const Map: React.FC<MapProps> = (props) => {
     map.setPaintProperty('zip-choropleth', 'fill-opacity', choroplethOpacityExpr(selectedBorough, mapStyle === 'light'));
   };
 
-  const applyGrid = (map: maplibregl.Map) => {
-    const { grid } = latest.current;
-    if (!grid) return;
-    // Same points in two sources: clustered (cluster view) and raw (heatmap must see every cell)
-    for (const id of ['311-data', '311-heat']) {
-      (map.getSource(id) as maplibregl.GeoJSONSource | undefined)?.setData(grid);
-    }
-    const { cellMax, t1, t2 } = gridScale(grid);
-    if (map.getLayer('311-heatmap')) {
-      map.setPaintProperty('311-heatmap', 'heatmap-weight', ['min', 1, ['/', ['get', 'n'], cellMax]]);
-      // More cells and higher per-cell counts (e.g. 12-mo windows) = more overlap; damp intensity to avoid saturation
-      const nCells = Math.max(1, grid.features.length);
-      const total = grid.features.reduce((s, f) => s + f.properties.n, 0);
-      const cellDamp = Math.sqrt(1500 / nCells);
-      const countDamp = Math.min(1, Math.sqrt(15 / Math.max(1, total / nCells)));
-      const k = Math.min(1.2, Math.max(0.1, cellDamp * countDamp));
-      map.setPaintProperty('311-heatmap', 'heatmap-intensity', [
-        'interpolate', ['linear'], ['zoom'], 9, 0.6 * k, 12, 1.2 * k, 15, 2.5 * k,
-      ]);
-    }
-    if (map.getLayer('clusters')) {
-      map.setPaintProperty('clusters', 'circle-color', ['step', ['get', 'sum'], '#d97706', t1, '#ea580c', t2, '#dc2626']);
-      map.setPaintProperty('clusters', 'circle-radius', ['step', ['get', 'sum'], 16, t1, 22, t2, 28]);
-    }
-    if (map.getLayer('unclustered-point')) {
-      map.setPaintProperty('unclustered-point', 'circle-radius', [
-        'interpolate', ['linear'], ['get', 'n'], 1, 4, cellMax, 11,
-      ]);
-    }
-  };
-
   const addDataLayers = (map: maplibregl.Map) => {
-    const { mapStyle: currentStyle, selectedBorough: currentBoro, vizMode: currentViz, selectedZip: activeZip } =
+    const { mapStyle: currentStyle, selectedBorough: currentBoro, selectedZip: activeZip } =
       latest.current;
     const isLight = currentStyle === 'light';
 
@@ -199,7 +150,6 @@ export const Map: React.FC<MapProps> = (props) => {
         id: 'zip-choropleth',
         type: 'fill',
         source: 'nyc-zips',
-        layout: { visibility: currentViz === 'choropleth' ? 'visible' : 'none' },
         paint: {
           'fill-color': choroplethColorExpr(latest.current.breaks, isLight),
           'fill-opacity': choroplethOpacityExpr(currentBoro, isLight),
@@ -212,7 +162,6 @@ export const Map: React.FC<MapProps> = (props) => {
         id: 'zip-borders',
         type: 'line',
         source: 'nyc-zips',
-        layout: { visibility: currentViz === 'choropleth' ? 'visible' : 'none' },
         paint: {
           'line-color': isLight ? '#94a3b8' : '#475569',
           'line-width': 0.75,
@@ -230,7 +179,6 @@ export const Map: React.FC<MapProps> = (props) => {
         layout: {
           'line-cap': 'round',
           'line-join': 'round',
-          visibility: currentViz === 'choropleth' ? 'visible' : 'none',
         },
         paint: {
           'line-color': '#2563eb',
@@ -248,7 +196,6 @@ export const Map: React.FC<MapProps> = (props) => {
         minzoom: 11,
         filter: ['!=', ['get', 'modzcta'], NON_RESIDENTIAL_ZIP],
         layout: {
-          visibility: currentViz === 'choropleth' ? 'visible' : 'none',
           'text-field': '{modzcta}',
           'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
           'text-size': 11,
@@ -276,24 +223,6 @@ export const Map: React.FC<MapProps> = (props) => {
       });
     }
 
-    if (!map.getLayer('borough-fill')) {
-      map.addLayer({
-        id: 'borough-fill',
-        type: 'fill',
-        source: 'nyc-boroughs',
-        layout: { visibility: currentViz !== 'choropleth' ? 'visible' : 'none' },
-        paint: {
-          'fill-color': isLight ? '#2563eb' : '#06b6d4',
-          'fill-opacity': currentBoro !== 'All' ? [
-            'case',
-            ['==', ['get', 'BoroName'], currentBoro],
-            isLight ? 0.08 : 0.15,
-            0.0,
-          ] : 0.0,
-        },
-      });
-    }
-
     if (!map.getLayer('borough-base-borders')) {
       map.addLayer({
         id: 'borough-base-borders',
@@ -310,59 +239,7 @@ export const Map: React.FC<MapProps> = (props) => {
     }
 
     // ----------------------------------------------------
-    // 3. 311 grid cells (complaints snapped to a ~200m grid; `n` = complaints per cell)
-    // ----------------------------------------------------
-    if (!map.getSource('311-data')) {
-      map.addSource('311-data', {
-        type: 'geojson',
-        data: latest.current.grid ?? { type: 'FeatureCollection', features: [] },
-        cluster: true,
-        clusterMaxZoom: 14,
-        clusterRadius: 50,
-        clusterProperties: { sum: ['+', ['get', 'n']] },
-      });
-    }
-
-    // Unclustered copy for the heatmap (a clustered source would feed it cluster centroids)
-    if (!map.getSource('311-heat')) {
-      map.addSource('311-heat', {
-        type: 'geojson',
-        data: latest.current.grid ?? { type: 'FeatureCollection', features: [] },
-      });
-    }
-
-    // ----------------------------------------------------
-    // 4. Heatmap Layer (weighted by complaints per cell)
-    // ----------------------------------------------------
-    if (!map.getLayer('311-heatmap')) {
-      map.addLayer({
-        id: '311-heatmap',
-        type: 'heatmap',
-        source: '311-heat',
-        maxzoom: 16,
-        layout: { visibility: currentViz === 'heatmap' ? 'visible' : 'none' },
-        paint: {
-          'heatmap-weight': 1,
-          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 1, 12, 2.2, 15, 3.5],
-          'heatmap-color': [
-            'interpolate',
-            ['linear'],
-            ['heatmap-density'],
-            0, 'rgba(0, 0, 255, 0)',
-            0.15, 'rgba(37, 99, 235, 0.45)',
-            0.35, 'rgba(6, 182, 212, 0.7)',
-            0.6, 'rgba(234, 179, 8, 0.85)',
-            0.8, 'rgba(249, 115, 22, 0.92)',
-            1, 'rgba(239, 68, 68, 0.98)',
-          ],
-          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 9, 14, 12, 24, 14, 48, 16, 90],
-          'heatmap-opacity': 0.85,
-        },
-      });
-    }
-
-    // ----------------------------------------------------
-    // 5. Borough Highlight Border (ON TOP)
+    // 3. Borough Highlight Border (ON TOP)
     // ----------------------------------------------------
     if (!map.getLayer('borough-highlight-border')) {
       map.addLayer({
@@ -379,70 +256,8 @@ export const Map: React.FC<MapProps> = (props) => {
       });
     }
 
-    // ----------------------------------------------------
-    // 6. Cluster Circles & Counts (sum of complaints, not number of points)
-    // ----------------------------------------------------
-    if (!map.getLayer('clusters')) {
-      map.addLayer({
-        id: 'clusters',
-        type: 'circle',
-        source: '311-data',
-        filter: ['has', 'point_count'],
-        layout: { visibility: currentViz === 'clusters' ? 'visible' : 'none' },
-        paint: {
-          'circle-color': '#d97706',
-          'circle-radius': 16,
-          'circle-opacity': 0.88,
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#ffffff',
-        },
-      });
-    }
-
-    if (!map.getLayer('cluster-count')) {
-      map.addLayer({
-        id: 'cluster-count',
-        type: 'symbol',
-        source: '311-data',
-        filter: ['has', 'point_count'],
-        layout: {
-          visibility: currentViz === 'clusters' ? 'visible' : 'none',
-          'text-field': [
-            'case',
-            ['>=', ['get', 'sum'], 1000],
-            ['concat', ['to-string', ['/', ['round', ['/', ['get', 'sum'], 100]], 10]], 'k'],
-            ['to-string', ['get', 'sum']],
-          ],
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-          'text-size': 12,
-        },
-        paint: { 'text-color': '#ffffff' },
-      });
-    }
-
-    // ----------------------------------------------------
-    // 7. Individual grid cells
-    // ----------------------------------------------------
-    if (!map.getLayer('unclustered-point')) {
-      map.addLayer({
-        id: 'unclustered-point',
-        type: 'circle',
-        source: '311-data',
-        filter: ['!', ['has', 'point_count']],
-        layout: { visibility: currentViz === 'clusters' ? 'visible' : 'none' },
-        paint: {
-          'circle-color': isLight ? '#0284c7' : '#06b6d4',
-          'circle-radius': 5,
-          'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#ffffff',
-          'circle-opacity': 0.9,
-        },
-      });
-    }
-
     // Re-apply data-driven state (setStyle wipes feature state and sources)
     applyZipState(map);
-    applyGrid(map);
   };
 
   // Event handlers are bound to layer ids, so they survive setStyle() and are registered once.
@@ -509,47 +324,6 @@ export const Map: React.FC<MapProps> = (props) => {
       `;
       popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
     });
-
-    map.on('click', 'borough-fill', (e) => {
-      const clickedBoro = e.features?.[0]?.properties?.BoroName as Borough | undefined;
-      if (clickedBoro) latest.current.onSelectBorough?.(clickedBoro);
-    });
-
-    map.on('click', 'clusters', async (e) => {
-      const features = map.queryRenderedFeatures(e.point, { layers: ['clusters'] });
-      const clusterId = features[0]?.properties?.cluster_id;
-      const source = map.getSource('311-data') as maplibregl.GeoJSONSource;
-      if (clusterId !== undefined && source.getClusterExpansionZoom) {
-        const zoom = await source.getClusterExpansionZoom(clusterId);
-        const coords = (features[0].geometry as Point).coordinates as [number, number];
-        map.easeTo({ center: coords, zoom: zoom + 0.5 });
-      }
-    });
-
-    map.on('click', 'unclustered-point', (e) => {
-      const feat = e.features?.[0];
-      if (!feat) return;
-      const n = Number(feat.properties?.n ?? 0);
-      const coords = (feat.geometry as Point).coordinates.slice() as [number, number];
-      const { periodLabel, categoryLabel, gridSize } = latest.current;
-      const meters = gridMeters(gridSize);
-      const html = `
-        <div style="font-family: inherit; font-size: 12px; color: #0f172a; padding: 4px;">
-          <div style="font-weight: 700; color: #d97706; margin-bottom: 2px;">${n.toLocaleString()} complaint${n === 1 ? '' : 's'}</div>
-          <div style="color: #64748b; font-size: 11px;">
-            <div>${escapeHtml(categoryLabel)}</div>
-            <div>${escapeHtml(periodLabel)}</div>
-            <div>Within a ~${meters}m grid cell</div>
-          </div>
-        </div>
-      `;
-      popup.setLngLat(coords).setHTML(html).addTo(map);
-    });
-
-    for (const layer of ['clusters', 'unclustered-point', 'borough-fill']) {
-      map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
-      map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
-    }
   };
 
   // ----------------------------------------------------------------------------------
@@ -601,10 +375,10 @@ export const Map: React.FC<MapProps> = (props) => {
     map.once('style.load', () => addDataLayers(map));
   }, [mapStyle]);
 
-  // Popups describe a specific category/period/view; close them when that changes
+  // Popups describe a specific category/period/metric; close them when that changes
   useEffect(() => {
     closePopups();
-  }, [vizMode, periodLabel, categoryLabel, metric]);
+  }, [periodLabel, categoryLabel, metric]);
 
   // Push ZIP numbers + color scale to the choropleth
   useEffect(() => {
@@ -613,34 +387,6 @@ export const Map: React.FC<MapProps> = (props) => {
     applyZipState(map);
     applyChoroplethStyle(map);
   }, [zipStats, breaks, selectedBorough]);
-
-  // Push grid points to the heatmap / clusters
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-    applyGrid(map);
-  }, [grid]);
-
-  // Toggle layer visibility based on vizMode
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-
-    const visibility: Record<string, boolean> = {
-      'zip-choropleth': vizMode === 'choropleth',
-      'zip-borders': vizMode === 'choropleth',
-      'zip-selected-border': vizMode === 'choropleth',
-      'zip-labels': vizMode === 'choropleth',
-      'borough-fill': vizMode !== 'choropleth',
-      '311-heatmap': vizMode === 'heatmap',
-      clusters: vizMode === 'clusters',
-      'cluster-count': vizMode === 'clusters',
-      'unclustered-point': vizMode === 'clusters',
-    };
-    for (const [layer, visible] of Object.entries(visibility)) {
-      if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
-    }
-  }, [vizMode]);
 
   // Selected ZIP: highlight + fly to
   useEffect(() => {
@@ -668,20 +414,8 @@ export const Map: React.FC<MapProps> = (props) => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    const isLight = mapStyle === 'light';
-
     if (map.getLayer('borough-highlight-border')) {
       map.setFilter('borough-highlight-border', ['==', ['get', 'BoroName'], selectedBorough === 'All' ? '' : selectedBorough]);
-    }
-
-    if (map.getLayer('borough-fill')) {
-      map.setPaintProperty(
-        'borough-fill',
-        'fill-opacity',
-        selectedBorough === 'All'
-          ? 0.0
-          : ['case', ['==', ['get', 'BoroName'], selectedBorough], isLight ? 0.08 : 0.15, 0.0]
-      );
     }
 
     // Only fly to borough if no specific ZIP is selected
@@ -770,13 +504,11 @@ export const Map: React.FC<MapProps> = (props) => {
       )}
 
       <Legend
-        vizMode={vizMode}
         metric={metric}
         breaks={breaks}
         isLight={isLight}
         periodLabel={periodLabel}
         categoryLabel={categoryLabel}
-        gridMeters={gridMeters(props.gridSize)}
         className={`absolute top-28 right-3 z-20 backdrop-blur-md rounded-xl p-3 shadow-xl border text-xs select-none transition max-w-[240px] ${panelClass}`}
       />
     </div>
@@ -788,34 +520,23 @@ export const Map: React.FC<MapProps> = (props) => {
 // ------------------------------------------------------------------------------------
 
 interface LegendProps {
-  vizMode: VizMode;
   metric: Metric;
   breaks: number[];
   isLight: boolean;
   periodLabel: string;
   categoryLabel: string;
-  gridMeters: number;
   className: string;
 }
 
 const Legend: React.FC<LegendProps> = ({
-  vizMode,
   metric,
   breaks,
   isLight,
   periodLabel,
   categoryLabel,
-  gridMeters,
   className,
 }) => {
-  const title =
-    vizMode === 'choropleth'
-      ? metric === 'count'
-        ? 'Complaints by ZIP'
-        : 'Complaints per 10k residents'
-      : vizMode === 'heatmap'
-      ? 'Complaint density'
-      : 'Complaints (clustered)';
+  const title = metric === 'count' ? 'Complaints by ZIP' : 'Complaints per 10k residents';
 
   const colors = classColors(breaks);
   const classes = colors.map((color, i) => {
@@ -839,38 +560,16 @@ const Legend: React.FC<LegendProps> = ({
         {categoryLabel} · {periodLabel}
       </div>
 
-      {vizMode === 'choropleth' && (
-        <div className="space-y-1">
-          <LegendRow color={zeroColor(isLight)} label="0" />
-          {classes.map((c) => (
-            <LegendRow key={c.label} color={c.color} label={c.label} />
-          ))}
-          <LegendRow
-            color={noDataColor(isLight)}
-            label={metric === 'rate' ? 'Non-residential / too few residents' : 'Non-residential area'}
-          />
-        </div>
-      )}
-
-      {vizMode === 'heatmap' && (
-        <div>
-          <div
-            className="h-2.5 rounded-sm"
-            style={{ background: 'linear-gradient(to right, rgba(37,99,235,0.45), rgba(6,182,212,0.7), rgba(234,179,8,0.85), rgba(249,115,22,0.92), rgba(239,68,68,0.98))' }}
-          />
-          <div className="flex justify-between text-[10px] mt-1 text-slate-400">
-            <span>Fewer</span>
-            <span>More</span>
-          </div>
-        </div>
-      )}
-
-      {vizMode === 'clusters' && (
-        <div className="text-[10px] text-slate-400 leading-snug">
-          Numbers are complaints in each cluster. Zoom in or click a cluster to split it; single dots are ~
-          {gridMeters}m grid cells.
-        </div>
-      )}
+      <div className="space-y-1">
+        <LegendRow color={zeroColor(isLight)} label="0" />
+        {classes.map((c) => (
+          <LegendRow key={c.label} color={c.color} label={c.label} />
+        ))}
+        <LegendRow
+          color={noDataColor(isLight)}
+          label={metric === 'rate' ? 'Non-residential / too few residents' : 'Non-residential area'}
+        />
+      </div>
     </div>
   );
 };
