@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#bg)" />
+  <!-- Map pin -->
+  <path
+    d="M16 5.5c-4.418 0-8 3.582-8 8 0 5.6 8 13 8 13s8-7.4 8-13c0-4.418-3.582-8-8-8z"
+    fill="#ffffff"
+  />
+  <!-- Inner circle -->
+  <circle cx="16" cy="13.5" r="3" fill="#2563eb" />
+  <!-- Sparkle accent (echoes sidebar badge) -->
+  <path
+    d="M25 5l.65 1.85L27.5 7.5l-1.85.65L25 10l-.65-1.85L22.5 7.5l1.85-.65L25 5z"
+    fill="#93c5fd"
+  />
+</svg>
