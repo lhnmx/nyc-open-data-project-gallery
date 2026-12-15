@@ -251,8 +251,8 @@ layout: default
     </div>
   </div>
 
-  <div class="col-span-7 h-80 rounded-lg border-2 border-dashed border-stone-300 bg-stone-100 flex items-center justify-center text-sm text-stone-500">
-    GIF placeholder: Rodent &amp; Pest map over time
+  <div class="col-span-7 flex items-center justify-center">
+    <img src="./GIFGIFGIF.gif" alt="Rodent and Pest map over time" class="w-full h-80 object-contain" />
   </div>
 </div>
 
@@ -266,41 +266,34 @@ layout: default
 
 # Key Takeaway: Complaint Distributions
 
-<div class="grid grid-cols-12 gap-8 mt-5 items-stretch">
-  <div class="col-span-5 pt-3 border-t-2 border-amber-700 flex flex-col justify-between">
+<div class="grid grid-cols-12 gap-6 mt-4 items-center">
+  <div class="col-span-4 pt-3 border-t-2 border-amber-700 flex flex-col justify-between">
     <div class="space-y-4">
       <div>
         <div class="kicker !text-amber-800 mb-1.5">Distribution</div>
         <div class="font-bold text-lg text-stone-900 leading-snug mb-2">
-          Symmetric vs. Right-Skewed Categories
+          All Complaint Types Are Right-Skewed
         </div>
         <p class="text-sm text-stone-600 leading-relaxed !m-0">
-          Across NYC ZIPs, some complaint types follow a roughly bell-shaped spread, while others have a long right tail driven by a handful of outlier ZIPs.
+          Across every tracked category, most NYC ZIPs sit at low to moderate levels while a handful of outlier ZIPs create a long right tail.
         </p>
-      </div>
-      <div class="divide-y divide-stone-200 pt-2 border-t border-stone-200 text-xs">
-        <div class="pb-2 flex items-center justify-between">
-          <span class="font-semibold text-stone-900">Sanitation</span>
-          <span class="text-stone-600">Symmetric spread</span>
-        </div>
-        <div class="pt-2 flex items-center justify-between">
-          <span class="font-semibold text-stone-900">Noise &amp; Illegal Parking</span>
-          <span class="text-amber-800">Right-skewed tail</span>
-        </div>
       </div>
     </div>
     <div class="mt-6 pt-2.5 border-t border-stone-200 text-xs text-stone-500">
-      Our legend pairs quantile color breaks with a live ZIP histogram.
+      That universal right skew is why our legend pairs quantile color breaks with a live ZIP histogram.
     </div>
   </div>
 
-  <div class="col-span-7 h-80 rounded-lg border-2 border-dashed border-stone-300 bg-stone-100 flex items-center justify-center text-sm text-stone-500">
-    GIF placeholder: Legend distribution across categories
+  <div class="col-span-8 grid grid-cols-2 gap-3 items-center">
+    <img src="./dist-1.png" alt="Illegal Parking per 10k residents ZIP distribution" class="w-full object-contain" />
+    <img src="./dist-2.png" alt="Rodent / Pest per 10k residents ZIP distribution" class="w-full object-contain" />
+    <img src="./dist-3.png" alt="Heat &amp; Hot Water per 10k residents ZIP distribution" class="w-full object-contain" />
+    <img src="./dist-4.png" alt="Blocked Driveway per 10k residents ZIP distribution" class="w-full object-contain" />
   </div>
 </div>
 
 <!--
-Our second key takeaway is about the ZIP-level distribution of each complaint type. As shown in the explorer's legend histogram, Sanitation is fairly symmetric across neighborhoods, whereas Residential Noise and Illegal Parking are heavily right-skewed with a few extreme outlier ZIPs.
+Our second key takeaway is about the ZIP-level distribution across complaint types: every tracked category is right-skewed, with most ZIPs at low to moderate levels and a handful of outlier ZIPs forming a long right tail. That is why our legend pairs quantile color breaks with a live ZIP histogram.
 -->
 
 ---
