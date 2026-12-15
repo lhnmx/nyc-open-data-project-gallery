@@ -33,6 +33,9 @@ themeConfig:
   text-transform: uppercase;
   color: #1e3a5f;
 }
+#slidev-goto-dialog {
+  display: none !important;
+}
 </style>
 
 <div class="flex flex-col justify-between h-full py-6">
