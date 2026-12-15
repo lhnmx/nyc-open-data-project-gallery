@@ -2,7 +2,7 @@
 theme: default
 title: NYC 311 Explorer
 info: |
-  Columbia University EDAV Project — NYC Open Data Project Gallery
+  Columbia University EDAV Project · NYC Open Data Project Gallery
 colorSchema: light
 transition: fade
 mdc: true
@@ -58,7 +58,7 @@ themeConfig:
 </div>
 
 <!--
-Welcome! Today we're sharing NYC 311 Explorer — an interactive map of New York City's everyday quality-of-life complaints from 2020 through late 2026.
+Welcome! Today we're sharing NYC 311 Explorer, an interactive map of New York City's everyday quality-of-life complaints from 2020 through late 2026.
 -->
 
 ---
@@ -79,7 +79,7 @@ layout: default
     <div class="pl-4 border-l-4 border-amber-700 bg-amber-50/80 py-3 pr-4">
       <div class="kicker !text-amber-800 mb-1">The Question We Are Asking</div>
       <p class="text-[15px] text-stone-900 leading-relaxed !m-0 font-medium">
-        Where and when do quality-of-life complaints cluster across NYC—and how does adjusting for population change which neighborhoods stand out?
+        <strong>Where</strong> do quality-of-life complaints cluster across NYC, and <strong>how do they change over time</strong>?
       </p>
     </div>
   </div>
@@ -89,15 +89,11 @@ layout: default
     <div class="divide-y divide-stone-200">
       <div class="pb-3">
         <div class="font-semibold text-stone-900 text-sm">Residents &amp; Renters</div>
-        <div class="text-stone-600 text-xs mt-0.5 leading-relaxed">Check neighborhood conditions—winter heat reliability, noise, pests—before moving or advocating.</div>
-      </div>
-      <div class="py-3">
-        <div class="font-semibold text-stone-900 text-sm">City Agencies &amp; Community Boards</div>
-        <div class="text-stone-600 text-xs mt-0.5 leading-relaxed">Target inspections, sanitation routes, and enforcement where and when demand actually spikes.</div>
+        <div class="text-stone-600 text-xs mt-0.5 leading-relaxed">Check neighborhood conditions (winter heat reliability, noise, pests) before moving or advocating.</div>
       </div>
       <div class="pt-3">
-        <div class="font-semibold text-stone-900 text-sm">Urban Researchers &amp; Journalists</div>
-        <div class="text-stone-600 text-xs mt-0.5 leading-relaxed">Track post-2020 neighborhood shifts and disparities across all five boroughs.</div>
+        <div class="font-semibold text-stone-900 text-sm">City Agencies &amp; Community Boards</div>
+        <div class="text-stone-600 text-xs mt-0.5 leading-relaxed">Target inspections, sanitation routes, and enforcement where and when demand actually spikes.</div>
       </div>
     </div>
   </div>
@@ -114,54 +110,59 @@ layout: default
 
 # Where the Data Came From & How It Works
 
-<div class="grid grid-cols-2 gap-6 mt-4 mb-5">
+<div class="grid grid-cols-2 gap-6 mt-3 mb-4">
   <div class="pt-3 border-t-2 border-[#1E3A5F]">
-    <div class="kicker mb-1">1 · Complaint Records</div>
-    <div class="text-sm font-semibold text-stone-900">NYC Open Data — 311 Service Requests (<code>erm2-nwe9</code>)</div>
+    <div class="kicker mb-1">1 · Complaint Records (NYC Open Data)</div>
+    <div class="text-sm font-semibold text-stone-900">311 Service Requests (Jan 2020 – Nov 2026)</div>
     <p class="text-xs text-stone-600 leading-relaxed mt-1 !mb-0">
-      <strong>9,712,631</strong> tracked complaints across 6 quality-of-life categories, spanning <strong>Jan 2020 – Nov 2026</strong> (83 months).
+      <strong>Shape:</strong> 23M+ raw rows (<strong>9.71M</strong> in 6 tracked categories) × <strong>5 fields used</strong> (date, type, descriptor, ZIP, borough) → <strong>85,426</strong> aggregated ZIP-month cells.
     </p>
   </div>
 
   <div class="pt-3 border-t-2 border-stone-400">
-    <div class="kicker !text-stone-600 mb-1">2 · Geography &amp; Population</div>
-    <div class="text-sm font-semibold text-stone-900">NYC DOHMH — MODZCTA Boundaries (<code>pri4-ifjk</code>)</div>
+    <div class="kicker !text-stone-600 mb-1">2 · Geography &amp; Population (NYC DOHMH)</div>
+    <div class="text-sm font-semibold text-stone-900">NYC ZIP Code Areas</div>
     <p class="text-xs text-stone-600 leading-relaxed mt-1 !mb-0">
-      Modified ZIP Code Tabulation Areas paired with Census ACS population estimates (<code>pop_est</code>) for per-capita rates.
+      <strong>Shape:</strong> <strong>178 rows</strong> (177 inhabited ZIP areas + parks/airports) × <strong>6 attributes</strong>.
+      <strong>Population:</strong> ACS 5-year resident estimate (<strong>8.44M</strong> total, median <strong>42.7K</strong>/area) used as the per-10k rate denominator.
     </p>
   </div>
 </div>
 
 <div class="p-4 rounded-lg bg-stone-100 border border-stone-200">
   <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold mb-3 text-center">
-    Zero-Backend Pipeline · 23M+ Raw Rows → Lightweight Static JSON
+    Zero-Backend Pipeline · Two Datasets Joined in the Browser
   </div>
-  <div class="flex items-center justify-between gap-2 text-center">
-    <div class="flex-1 p-2.5 rounded bg-white border border-stone-300">
-      <div class="text-xs font-semibold text-stone-900">NYC Open Data</div>
-      <div class="text-[11px] text-stone-500 mt-0.5">Socrata SoQL <code>$group</code></div>
+  <div class="grid grid-cols-12 gap-2 items-center text-center">
+    <div class="col-span-8 space-y-2">
+      <div class="flex items-center gap-2">
+        <div class="flex-1 p-2 rounded bg-white border border-stone-300">
+          <div class="text-xs font-semibold text-stone-900">311 Open Data</div>
+          <div class="text-[11px] text-stone-500">23M+ raw rows</div>
+        </div>
+        <div class="text-stone-400 font-mono text-sm">→</div>
+        <div class="flex-1 p-2 rounded bg-white border border-stone-300">
+          <div class="text-xs font-semibold text-stone-900">Server-Side Aggregation</div>
+          <div class="text-[11px] text-stone-500">By category, month &amp; ZIP</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex-1 p-2 rounded bg-white border border-stone-300">
+          <div class="text-xs font-semibold text-stone-900">ZIP Boundaries + ACS Population</div>
+          <div class="text-[11px] text-stone-500">178 ZIP polygons + resident estimate</div>
+        </div>
+      </div>
     </div>
-    <div class="text-stone-400 font-mono text-sm">→</div>
-    <div class="flex-1 p-2.5 rounded bg-white border border-stone-300">
-      <div class="text-xs font-semibold text-stone-900">Python Pipeline</div>
-      <div class="text-[11px] text-stone-500 mt-0.5"><code>build_aggregates.py</code></div>
-    </div>
-    <div class="text-stone-400 font-mono text-sm">→</div>
-    <div class="flex-1 p-2.5 rounded bg-white border border-stone-300">
-      <div class="text-xs font-semibold text-stone-900">Static Monthly JSONs</div>
-      <div class="text-[11px] text-stone-500 mt-0.5">ZIP &amp; borough totals</div>
-    </div>
-    <div class="text-stone-400 font-mono text-sm">→</div>
-    <div class="flex-1 p-2.5 rounded bg-[#1E3A5F] text-white border border-[#1E3A5F]">
-      <div class="text-xs font-semibold">React + MapLibre GL</div>
-      <div class="text-[11px] text-sky-200 mt-0.5">Instant Browser Filtering</div>
+    <div class="col-span-1 text-stone-400 font-mono text-lg">→</div>
+    <div class="col-span-3 p-3.5 rounded bg-[#1E3A5F] text-white border border-[#1E3A5F] h-full flex flex-col justify-center">
+      <div class="text-xs font-semibold">Interactive Map</div>
+      <div class="text-[11px] text-sky-200 mt-1">Joined in browser for counts &amp; per-10k rates</div>
     </div>
   </div>
 </div>
 
 <!--
-Our data comes from two official NYC Open Data datasets: 311 service requests and DOHMH's MODZCTA ZIP-code polygons with Census population estimates.
-Because the raw dataset exceeds 23 million rows, we pre-aggregate server-side with Socrata SoQL into lightweight static JSONs so the browser stays fast with zero backend.
+Our data comes from two official NYC Open Data datasets: 311 service requests (23M+ raw rows, 9.71M in our 6 tracked categories, distilled to 85,426 ZIP-month cells) and DOHMH's 178 ZIP-code polygons with ACS 5-year resident population estimates (8.44M total, median 42.7K per area) for per-capita rates.
 -->
 
 ---
@@ -191,165 +192,154 @@ layout: default
   <div class="pt-3 border-t-2 border-amber-700 flex flex-col justify-between">
     <div>
       <div class="text-2xl font-light text-stone-400 font-mono mb-1">02</div>
-      <div class="font-bold text-base text-stone-900 mb-2">Fixed Timeline Scale</div>
+      <div class="font-bold text-base text-stone-900 mb-2">Color Scale &amp; Quantile Binning</div>
       <p class="text-xs text-stone-600 leading-relaxed">
-        Color breaks are computed <strong>once across all 83 months</strong>, rather than re-scaling every month.
+        A 5-class sequential yellow-to-red palette uses <strong>quantile breaks</strong> on non-zero values, computed <strong>once across all complete months</strong>.
       </p>
+      <div class="flex items-center gap-1 mt-2.5" aria-label="5-class sequential palette">
+        <span class="h-2.5 flex-1 rounded-sm bg-[#fef08a] border border-stone-300/70"></span>
+        <span class="h-2.5 flex-1 rounded-sm bg-[#fcd34d] border border-stone-300/70"></span>
+        <span class="h-2.5 flex-1 rounded-sm bg-[#fb923c] border border-stone-300/70"></span>
+        <span class="h-2.5 flex-1 rounded-sm bg-[#f87171] border border-stone-300/70"></span>
+        <span class="h-2.5 flex-1 rounded-sm bg-[#dc2626] border border-stone-300/70"></span>
+      </div>
     </div>
     <div class="mt-4 pt-2.5 border-t border-stone-200 text-[11px] text-stone-500">
-      Includes <strong>1-month</strong> &amp; <strong>12-month rolling</strong> windows to separate seasons from long-term shifts.
+      Separate neutral fills for zero &amp; no-data, plus a legend histogram marking each quantile break.
     </div>
   </div>
 
   <div class="pt-3 border-t-2 border-stone-500 flex flex-col justify-between">
     <div>
       <div class="text-2xl font-light text-stone-400 font-mono mb-1">03</div>
-      <div class="font-bold text-base text-stone-900 mb-2">Choropleth &amp; Drilldown</div>
+      <div class="font-bold text-base text-stone-900 mb-2">ZIP Code Unit</div>
       <p class="text-xs text-stone-600 leading-relaxed">
-        <strong>MODZCTA choropleth</strong> paired with borough filtering, ZIP search fly-to, and top-ZIP rankings.
+        Maps complaints across <strong>178 ZIP-code polygons</strong>, matching ACS population data and familiar neighborhood lookup.
       </p>
     </div>
     <div class="mt-4 pt-2.5 border-t border-stone-200 text-[11px] text-stone-500">
-      Includes YoY deltas, monthly sparklines, dark/light basemaps, and shareable URL state.
+      Paired with borough filters, ZIP search, and top-ZIP rankings.
     </div>
   </div>
 </div>
 
 <!--
-Three design choices keep the map honest: per-10k population rates (with parks and airports suppressed), a fixed color scale across the entire timeline so seasonal waves are visible, and an interactive MODZCTA choropleth with borough/ZIP drilldown, sparklines, and shareable URLs.
+Three design choices keep the map honest: per-10k population rates (with parks and airports suppressed), a 5-class sequential yellow-to-red color scale with quantile breaks computed once across all complete months, and 178 ZIP-code polygons as our choropleth unit to match ACS population data and neighborhood lookup.
 -->
 
 ---
 layout: default
 ---
 
-# Key Takeaways from 9.71M Complaints
+# Key Takeaway: Rodent &amp; Pest Hotspots
 
-<div class="grid grid-cols-12 gap-7 mt-4 items-start">
-  <div class="col-span-7">
-    <div class="kicker mb-3">Tracked Volume by Category (Jan 2020 – Nov 2026)</div>
-    <div class="space-y-3 text-xs">
+<div class="grid grid-cols-12 gap-8 mt-5 items-stretch">
+  <div class="col-span-5 pt-3 border-t-2 border-[#1E3A5F] flex flex-col justify-between">
+    <div class="space-y-4">
       <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Illegal Parking</span><span class="text-stone-600 font-mono">3,039,338 · 31.3%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-[#1E3A5F] h-2.5" style="width: 100%"></div></div>
+        <div class="kicker mb-1.5">Geography Over Time</div>
+        <div class="font-bold text-lg text-stone-900 leading-snug mb-2">
+          Persistently Concentrated in Downtown Brooklyn and the Bronx
+        </div>
+        <p class="text-sm text-stone-600 leading-relaxed !m-0">
+          Over time, rodent and pest complaints stay concentrated in Downtown Brooklyn and the Bronx rather than dispersing evenly citywide.
+        </p>
       </div>
-      <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Noise - Residential</span><span class="text-stone-600 font-mono">2,622,405 · 27.0%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-[#2B547E] h-2.5" style="width: 86%"></div></div>
-      </div>
-      <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Heat &amp; Hot Water</span><span class="text-stone-600 font-mono">1,706,410 · 17.6%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-amber-700 h-2.5" style="width: 56%"></div></div>
-      </div>
-      <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Blocked Driveway</span><span class="text-stone-600 font-mono">1,108,530 · 11.4%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-stone-500 h-2.5" style="width: 36%"></div></div>
-      </div>
-      <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Rodent / Pest</span><span class="text-stone-600 font-mono">631,476 · 6.5%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-rose-700 h-2.5" style="width: 21%"></div></div>
-      </div>
-      <div>
-        <div class="flex justify-between mb-1"><span class="text-stone-800 font-medium">Sanitation / Dirty Conditions</span><span class="text-stone-600 font-mono">604,472 · 6.2%</span></div>
-        <div class="w-full bg-stone-200 h-2.5"><div class="bg-stone-400 h-2.5" style="width: 20%"></div></div>
-      </div>
+    </div>
+    <div class="mt-6 pt-2.5 border-t border-stone-200 text-xs text-stone-500">
+      Consistent over time across both raw counts and per-capita rates.
     </div>
   </div>
 
-  <div class="col-span-5 pl-6 border-l border-stone-200 divide-y divide-stone-200">
-    <div class="pb-3">
-      <div class="text-2xl font-bold text-[#1E3A5F] font-mono">58.3%</div>
-      <div class="text-xs font-semibold text-stone-900 mt-0.5">Top Two Categories Dominate</div>
-      <p class="text-xs text-stone-600 !m-0 mt-0.5">Illegal Parking &amp; Residential Noise drive more than half of all tracked calls.</p>
-    </div>
-    <div class="py-3">
-      <div class="text-2xl font-bold text-amber-700 font-mono">79.9K <span class="text-xs font-normal text-stone-500">/ mo</span></div>
-      <div class="text-xs font-semibold text-stone-900 mt-0.5">Stark Seasonal Cycles</div>
-      <p class="text-xs text-stone-600 !m-0 mt-0.5">Heat &amp; Hot Water peaks in winter (Jan 2026); Rodent/Pest peaks in summer (11.2K in Aug 2026).</p>
-    </div>
-    <div class="pt-3">
-      <div class="text-2xl font-bold text-stone-800 font-mono">Per 10K</div>
-      <div class="text-xs font-semibold text-stone-900 mt-0.5">Denominator Shifts the Map</div>
-      <p class="text-xs text-stone-600 !m-0 mt-0.5">Population-adjusted rates surface high-burden neighborhoods hidden by raw volume.</p>
-    </div>
+  <div class="col-span-7 h-80 rounded-lg border-2 border-dashed border-stone-300 bg-stone-100 flex items-center justify-center text-sm text-stone-500">
+    GIF placeholder: Rodent &amp; Pest map over time
   </div>
 </div>
 
 <!--
-Here are the three main takeaways from 9.71 million complaints:
-First, Illegal Parking and Residential Noise make up 58.3% of all tracked calls.
-Second, seasonality is dramatic — Heat & Hot Water spikes to nearly 80,000 calls in a single winter month, while Rodent/Pest peaks in late summer.
-Third, normalizing by population changes which neighborhoods stand out.
+Our first key takeaway looks at geography over time: Rodent and Pest complaints stay persistently concentrated in Downtown Brooklyn and the Bronx across the timeline, rather than shifting or dispersing evenly across the city.
 -->
 
 ---
 layout: default
 ---
 
-# Caveats &amp; Explore It Yourself
+# Key Takeaway: Complaint Distributions
 
-<div class="grid grid-cols-12 gap-8 mt-5">
-  <div class="col-span-7">
-    <div class="kicker !text-rose-800 mb-3">What the Data Does Not Say</div>
-    <div class="divide-y divide-stone-200 text-sm">
-      <div class="pb-3">
-        <div class="font-semibold text-stone-900">Reporting ≠ Reality</div>
-        <p class="text-xs text-stone-600 mt-1 !mb-0 leading-relaxed">
-          311 measures <em>who calls</em>, not true underlying incidence. Neighborhoods differ in awareness, civic trust, and repeat callers, and duplicates are not deduplicated.
+<div class="grid grid-cols-12 gap-8 mt-5 items-stretch">
+  <div class="col-span-5 pt-3 border-t-2 border-amber-700 flex flex-col justify-between">
+    <div class="space-y-4">
+      <div>
+        <div class="kicker !text-amber-800 mb-1.5">Distribution</div>
+        <div class="font-bold text-lg text-stone-900 leading-snug mb-2">
+          Symmetric vs. Right-Skewed Categories
+        </div>
+        <p class="text-sm text-stone-600 leading-relaxed !m-0">
+          Across NYC ZIPs, some complaint types follow a roughly bell-shaped spread, while others have a long right tail driven by a handful of outlier ZIPs.
         </p>
       </div>
-      <div class="py-3">
-        <div class="font-semibold text-stone-900">Unmapped Requests</div>
-        <p class="text-xs text-stone-600 mt-1 !mb-0 leading-relaxed">
-          Complaints lacking a usable ZIP code or coordinates are included in city and borough totals, but cannot be drawn on the ZIP map.
-        </p>
+      <div class="divide-y divide-stone-200 pt-2 border-t border-stone-200 text-xs">
+        <div class="pb-2 flex items-center justify-between">
+          <span class="font-semibold text-stone-900">Sanitation</span>
+          <span class="text-stone-600">Symmetric spread</span>
+        </div>
+        <div class="pt-2 flex items-center justify-between">
+          <span class="font-semibold text-stone-900">Noise &amp; Illegal Parking</span>
+          <span class="text-amber-800">Right-skewed tail</span>
+        </div>
       </div>
-      <div class="pt-3">
-        <div class="font-semibold text-stone-900">Custom Category Groupings</div>
-        <p class="text-xs text-stone-600 mt-1 !mb-0 leading-relaxed">
-          Six curated groupings of 311 complaint types/descriptors—not all of 311.
-        </p>
-      </div>
+    </div>
+    <div class="mt-6 pt-2.5 border-t border-stone-200 text-xs text-stone-500">
+      Our legend pairs quantile color breaks with a live ZIP histogram.
     </div>
   </div>
 
-  <div class="col-span-5 p-5 rounded-lg bg-stone-100 border border-stone-200 flex flex-col justify-between">
-    <div>
-      <div class="kicker mb-2">Try the Explorer</div>
-      <p class="text-xs text-stone-700 leading-relaxed">
-        Filter by category, borough, ZIP code, metric, and month—and share any view via URL parameters.
-      </p>
-    </div>
-    <div class="pt-4 mt-4 border-t border-stone-300 text-xs text-stone-500">
-      Built for the NYC Open Data Project Gallery
-    </div>
+  <div class="col-span-7 h-80 rounded-lg border-2 border-dashed border-stone-300 bg-stone-100 flex items-center justify-center text-sm text-stone-500">
+    GIF placeholder: Legend distribution across categories
   </div>
 </div>
 
 <!--
-Finally, a crucial caveat: 311 reflects reporting behavior, not necessarily true underlying incidence. Some neighborhoods call more often, and a small share of requests lack usable ZIP codes.
+Our second key takeaway is about the ZIP-level distribution of each complaint type. As shown in the explorer's legend histogram, Sanitation is fairly symmetric across neighborhoods, whereas Residential Noise and Illegal Parking are heavily right-skewed with a few extreme outlier ZIPs.
 -->
 
 ---
 layout: default
 ---
 
-<div class="flex flex-col justify-between h-full py-6">
-  <div class="border-b border-stone-300 pb-3 flex items-center justify-between">
+<div class="flex flex-col justify-between h-full py-2">
+  <div class="border-b border-stone-300 pb-2.5 flex items-center justify-between">
     <span class="kicker">NYC 311 Explorer</span>
     <span class="text-xs text-stone-500 font-mono">2020 – 2026</span>
   </div>
-
-  <div class="my-auto">
-    <h1 class="!text-5xl !font-extrabold !border-none !p-0 !mb-4 text-stone-900">
-      Thank you.
-    </h1>
-    <p class="text-xl text-stone-600 font-normal">
-      Questions?
-    </p>
+  <div class="grid grid-cols-12 gap-6 my-auto items-center">
+    <div class="col-span-5">
+      <h1 class="!text-5xl !font-extrabold !border-none !p-0 !mb-3 text-stone-900">
+        Thank you.
+      </h1>
+      <p class="text-xl text-stone-600 font-normal !m-0">
+        Questions?
+      </p>
+    </div>
+    <div class="col-span-7 p-4 rounded-lg bg-stone-100 border border-stone-200">
+      <div class="kicker mb-2">AI Disclosure &amp; Workflow</div>
+      <div class="divide-y divide-stone-200 text-xs text-stone-700 leading-snug">
+        <div class="pb-2">
+          <span class="font-semibold text-stone-900">Ideation &amp; R Pilot:</span> We designed the question, analysis, and pilot visuals in <strong>R</strong>.
+        </div>
+        <div class="py-2">
+          <span class="font-semibold text-stone-900">R-to-Web Port:</span> Used AI to translate the R prototype into a React + MapLibre web app.
+        </div>
+        <div class="py-2">
+          <span class="font-semibold text-stone-900">Visual Iteration:</span> Fast iteration on map styling, legend histograms, and layout.
+        </div>
+        <div class="pt-2">
+          <span class="font-semibold text-stone-900">Coding &amp; Slides:</span> Assisted with data-prep scripts and slide design (all results verified by us).
+        </div>
+      </div>
+    </div>
   </div>
-
-  <div class="flex items-center justify-between border-t border-stone-300 pt-4 text-sm text-stone-600">
+  <div class="flex items-center justify-between border-t border-stone-300 pt-3 text-sm text-stone-600">
     <div>
       <span class="font-semibold text-stone-900">Minh Le</span> &amp; <span class="font-semibold text-stone-900">Matthew Wolf</span>
     </div>
@@ -358,5 +348,5 @@ layout: default
 </div>
 
 <!--
-Thank you — happy to take any questions!
+Thank you, and happy to take any questions! To note our workflow: we originated the ideation and pilot visualizations in R, and used AI to help port the R prototype into a web app, rapidly iterate on visualizations, and assist with coding and slide design.
 -->
