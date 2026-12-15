@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
-import { Period, TimelineMonth } from '../types';
+import { TimelineMonth } from '../types';
 
 interface TimelineProps {
   months: TimelineMonth[];
   selectedIndex: number;
   onSelectIndex: (index: number) => void;
-  period: Period;
-  onPeriodChange: (period: Period) => void;
-  /** Human-readable label for the selected period (e.g. "Dec 2024 – Nov 2025") */
+  /** Human-readable label for the selected month (e.g. "Nov 2025") */
   periodLabel: string;
   sidebarOpen: boolean;
   isLight?: boolean;
@@ -18,8 +16,6 @@ export const Timeline: React.FC<TimelineProps> = ({
   months,
   selectedIndex,
   onSelectIndex,
-  period,
-  onPeriodChange,
   periodLabel,
   sidebarOpen,
   isLight = true,
@@ -108,7 +104,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                 </div>
                 <div>
                   <span className="text-[10px] uppercase tracking-wider block font-bold text-slate-400">
-                    Timeline Period
+                    Timeline
                   </span>
                   <span className={`text-xs font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
                     {label}
@@ -164,36 +160,6 @@ export const Timeline: React.FC<TimelineProps> = ({
                 >
                   <SkipForward className="w-3.5 h-3.5" />
                 </button>
-
-                <div className="w-[1px] h-4 bg-slate-300 mx-1 opacity-60" />
-
-                <div
-                  className={`flex p-0.5 rounded-lg border text-[10px] font-semibold ${
-                    isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-800 border-slate-700'
-                  }`}
-                  role="group"
-                  aria-label="Time period"
-                >
-                  {(['month', '12mo'] as Period[]).map((p) => (
-                    <button
-                      key={p}
-                      onClick={() => onPeriodChange(p)}
-                      aria-pressed={period === p}
-                      className={`px-1.5 py-0.5 rounded-md transition ${
-                        period === p
-                          ? isLight
-                            ? 'bg-white text-blue-700 shadow-sm'
-                            : 'bg-slate-700 text-cyan-300 shadow-sm'
-                          : isLight
-                          ? 'text-slate-500 hover:text-slate-800'
-                          : 'text-slate-400 hover:text-slate-200'
-                      }`}
-                      title={p === 'month' ? 'Show the selected month' : 'Show the 12 months ending with the selected month'}
-                    >
-                      {p === 'month' ? '1 mo' : '12 mo'}
-                    </button>
-                  ))}
-                </div>
 
                 <button
                   onClick={() => setIsMinimized(true)}

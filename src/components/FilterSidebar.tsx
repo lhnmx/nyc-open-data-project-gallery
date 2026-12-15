@@ -33,8 +33,6 @@ interface FilterSidebarProps {
   onSelectZipLocation?: (entry: ZipEntry) => void;
   onResetView?: () => void;
   onOpenAbout?: () => void;
-  /** Stats panel, rendered below the filters */
-  children?: React.ReactNode;
   /** Per-ZIP numbers for the current selection */
   zipStats: Record<string, ZipStat>;
   periodLabel: string;
@@ -104,7 +102,6 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   zipStats,
   periodLabel,
   onOpenAbout,
-  children,
 }) => {
   const isLight = filters.mapStyle === 'light';
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -507,9 +504,6 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               })}
             </div>
           </div>
-
-          {/* 5. Stats for the current selection */}
-          {children}
 
           {/* Reset View Button */}
           {onResetView && (

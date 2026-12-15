@@ -1,10 +1,10 @@
 /**
  * Keep the current view in the URL query string so it can be shared or bookmarked.
- *   ?cat=rodent-pest&m=2025-07&p=12mo&metric=count&boro=Brooklyn&zip=11213&theme=dark
+ *   ?cat=rodent-pest&m=2025-07&metric=count&boro=Brooklyn&zip=11213&theme=dark
  * Defaults are omitted to keep links short.
  */
 import { categorySlugs } from './data';
-import type { Borough, ComplaintCategory, FilterState, Meta, Metric, Period } from './types';
+import type { Borough, ComplaintCategory, FilterState, Meta, Metric } from './types';
 
 const BOROUGHS: Borough[] = ['All', 'Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island'];
 
@@ -19,8 +19,6 @@ export function readUrl(): UrlState {
   const q = new URLSearchParams(window.location.search);
   const filters: Partial<FilterState> = {};
 
-  const p = q.get('p');
-  if (p === 'month' || p === '12mo') filters.period = p as Period;
   const metric = q.get('metric');
   if (metric === 'count' || metric === 'rate') filters.metric = metric as Metric;
   const boro = q.get('boro');
@@ -53,7 +51,6 @@ export function writeUrl(filters: FilterState, meta: Meta, defaults: { month: st
     q.set('cat', filters.category === 'All' ? 'all' : categorySlugs(meta, filters.category)[0] ?? '');
   }
   if (filters.month && filters.month !== defaults.month) q.set('m', filters.month);
-  if (filters.period !== 'month') q.set('p', filters.period);
   if (filters.metric !== 'rate') q.set('metric', filters.metric);
   if (filters.borough !== 'All') q.set('boro', filters.borough);
   if (filters.selectedZip) q.set('zip', filters.selectedZip);

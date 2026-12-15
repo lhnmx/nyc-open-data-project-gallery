@@ -5,7 +5,6 @@ import type {
   ComplaintCategory,
   Meta,
   Metric,
-  Period,
   TimelineMonth,
   ZipEntry,
   ZipMonthCounts,
@@ -66,17 +65,12 @@ export function defaultMonth(meta: Meta): string {
 }
 
 /** Months covered by the current selection. */
-export function periodMonths(meta: Meta, ym: string, period: Period): string[] {
-  const i = meta.months.indexOf(ym);
-  if (i < 0) return [];
-  return period === 'month' ? [ym] : meta.months.slice(Math.max(0, i - 11), i + 1);
+export function periodMonths(meta: Meta, ym: string): string[] {
+  return meta.months.includes(ym) ? [ym] : [];
 }
 
-export function periodLabel(meta: Meta, ym: string, period: Period): string {
-  const ms = periodMonths(meta, ym, period);
-  if (ms.length === 0) return '';
-  if (ms.length === 1) return formatMonth(ms[0]);
-  return `${formatMonth(ms[0])} – ${formatMonth(ms[ms.length - 1])}`;
+export function periodLabel(meta: Meta, ym: string): string {
+  return meta.months.includes(ym) ? formatMonth(ym) : '';
 }
 
 export function categorySlugs(meta: Meta, category: ComplaintCategory): string[] {
@@ -110,22 +104,20 @@ export function computeZipStats(
 }
 
 /**
- * Values for every ZIP in every month of the timeline (each month's value covers its period
- * window). Used to build ONE color scale per category/period/metric, so colors stay comparable
- * while scrubbing or playing the timeline.
+ * Values for every ZIP in every month of the timeline. Used to build ONE color scale per
+ * category/metric, so colors stay comparable while scrubbing or playing the timeline.
  */
 export function allTimelineValues(
   meta: Meta,
   zipCounts: ZipMonthCounts,
   zipIndex: ZipEntry[],
   slugs: string[],
-  period: Period,
   metric: Metric
 ): number[] {
   const values: number[] = [];
   for (const ym of meta.months) {
     if (ym === meta.partialMonth) continue; // partial month would skew the scale low
-    const stats = computeZipStats(zipCounts, zipIndex, slugs, periodMonths(meta, ym, period), metric);
+    const stats = computeZipStats(zipCounts, zipIndex, slugs, [ym], metric);
     for (const s of Object.values(stats)) if (s.value !== null) values.push(s.value);
   }
   return values;

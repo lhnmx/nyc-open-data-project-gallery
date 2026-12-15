@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Map } from './components/Map';
 import { FilterSidebar } from './components/FilterSidebar';
 import { Timeline } from './components/Timeline';
-import { StatsPanel } from './components/StatsPanel';
 import { AboutModal } from './components/AboutModal';
 import { Borough, FilterState, Meta } from './types';
 import { defaultMonth, loadMeta, periodLabel, toTimelineMonths } from './data';
@@ -14,7 +13,6 @@ const DEFAULT_FILTERS: Omit<FilterState, 'mapStyle' | 'month'> = {
   selectedZip: null,
   borough: 'All',
   category: 'Rodent / Pest',
-  period: 'month',
   metric: 'rate',
 };
 
@@ -58,7 +56,7 @@ export function App() {
   const mapData = useMapData(meta, filters);
   const timelineMonths = useMemo(() => (meta ? toTimelineMonths(meta) : []), [meta]);
   const selectedIndex = meta ? Math.max(0, meta.months.indexOf(filters.month)) : 0;
-  const label = meta && filters.month ? periodLabel(meta, filters.month, filters.period) : '';
+  const label = meta && filters.month ? periodLabel(meta, filters.month) : '';
   const categoryLabel = filters.category === 'All' ? 'All tracked complaint types' : filters.category;
 
   const isLight = filters.mapStyle === 'light';
@@ -106,7 +104,7 @@ export function App() {
         onResetView={handleResetView}
       />
 
-      {/* 2. Filter Sidebar with Search + stats */}
+      {/* 2. Filter Sidebar with Search */}
       <FilterSidebar
         filters={filters}
         setFilters={setFilters}
@@ -116,20 +114,7 @@ export function App() {
         onOpenAbout={() => setAboutOpen(true)}
         zipStats={mapData.zipStats}
         periodLabel={label}
-      >
-        {meta && filters.month && (
-          <StatsPanel
-            meta={meta}
-            data={mapData}
-            filters={filters}
-            periodLabel={label}
-            isLight={isLight}
-            onSelectZip={selectZip}
-            onSelectBorough={selectBorough}
-            onSelectMonth={(ym) => setFilters((prev) => ({ ...prev, month: ym }))}
-          />
-        )}
-      </FilterSidebar>
+      />
 
       {/* 3. Interactive Timeline */}
       {timelineMonths.length > 0 && (
@@ -137,8 +122,6 @@ export function App() {
           months={timelineMonths}
           selectedIndex={selectedIndex}
           onSelectIndex={(i) => setFilters((prev) => ({ ...prev, month: timelineMonths[i]?.ym ?? prev.month }))}
-          period={filters.period}
-          onPeriodChange={(period) => setFilters((prev) => ({ ...prev, period }))}
           periodLabel={label}
           sidebarOpen={sidebarOpen}
           isLight={isLight}

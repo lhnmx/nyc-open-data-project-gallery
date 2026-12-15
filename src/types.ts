@@ -10,9 +10,6 @@ export type ComplaintCategory =
   | 'Blocked Driveway'
   | 'Sanitation / Dirty Conditions';
 
-/** 'month' = the selected month only; '12mo' = the 12 months ending with the selected month */
-export type Period = 'month' | '12mo';
-
 /** 'count' = raw complaints; 'rate' = complaints per 10,000 residents */
 export type Metric = 'count' | 'rate';
 
@@ -23,7 +20,6 @@ export interface FilterState {
   category: ComplaintCategory;
   /** 'YYYY-MM' (empty until meta.json has loaded) */
   month: string;
-  period: Period;
   metric: Metric;
   mapStyle: 'dark' | 'light';
 }

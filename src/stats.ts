@@ -2,8 +2,8 @@
  * Summary statistics for the stats panel. City/borough numbers come from meta.totals (every complaint,
  * including ones without a usable ZIP); ZIP numbers come from zip_month_counts.json.
  */
-import { MIN_POP_FOR_RATE, periodMonths } from './data';
-import type { Borough, Meta, Metric, Period, ZipEntry, ZipMonthCounts, ZipStat } from './types';
+import { MIN_POP_FOR_RATE } from './data';
+import type { Borough, Meta, Metric, ZipEntry, ZipMonthCounts, ZipStat } from './types';
 
 export const BOROUGH_LIST: Exclude<Borough, 'All'>[] = ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island'];
 
@@ -32,13 +32,10 @@ export function monthlySeries(meta: Meta, zipCounts: ZipMonthCounts, slugs: stri
   return meta.months.map((ym) => monthTotal(meta, zipCounts, slugs, ym, area));
 }
 
-/** Same window one year earlier, or null if it falls before the data starts. */
-export function previousYearMonths(meta: Meta, ym: string, period: Period): string[] | null {
+/** Same month one year earlier, or null if it falls before the data starts. */
+export function previousYearMonths(meta: Meta, ym: string): string[] | null {
   const i = meta.months.indexOf(ym);
-  if (i - 12 < 0) return null;
-  const prev = periodMonths(meta, meta.months[i - 12], period);
-  const expected = period === 'month' ? 1 : 12;
-  return prev.length === expected ? prev : null;
+  return i - 12 >= 0 ? [meta.months[i - 12]] : null;
 }
 
 /** Fractional change (0.12 = +12%), or null when there is no meaningful base. */

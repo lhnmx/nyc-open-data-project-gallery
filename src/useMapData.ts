@@ -39,8 +39,8 @@ export function useMapData(meta: Meta | null, filters: FilterState): MapData {
 
   const slugs = useMemo(() => (meta ? categorySlugs(meta, filters.category) : []), [meta, filters.category]);
   const months = useMemo(
-    () => (meta && filters.month ? periodMonths(meta, filters.month, filters.period) : []),
-    [meta, filters.month, filters.period]
+    () => (meta && filters.month ? periodMonths(meta, filters.month) : []),
+    [meta, filters.month]
   );
 
   const zipStats = useMemo(
@@ -52,9 +52,9 @@ export function useMapData(meta: Meta | null, filters: FilterState): MapData {
   const breaks = useMemo(
     () =>
       meta && zipCounts
-        ? quantileBreaks(allTimelineValues(meta, zipCounts, zipIndex, slugs, filters.period, filters.metric))
+        ? quantileBreaks(allTimelineValues(meta, zipCounts, zipIndex, slugs, filters.metric))
         : [],
-    [meta, zipCounts, zipIndex, slugs, filters.period, filters.metric]
+    [meta, zipCounts, zipIndex, slugs, filters.metric]
   );
 
   return {

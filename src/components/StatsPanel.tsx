@@ -48,7 +48,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
   const stats = useMemo(() => {
     if (!zipCounts) return null;
     const total = areaTotal(meta, zipCounts, slugs, months, area);
-    const prevMonths = previousYearMonths(meta, filters.month, filters.period);
+    const prevMonths = previousYearMonths(meta, filters.month);
     const prevTotal = prevMonths ? areaTotal(meta, zipCounts, slugs, prevMonths, area) : null;
     const pop = areaPopulation(zipIndex, area);
     return {
@@ -63,7 +63,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
       series: monthlySeries(meta, zipCounts, slugs, area),
       boroughs: boroughBreakdown(meta, zipCounts, zipIndex, slugs, months, filters.metric),
     };
-  }, [meta, zipCounts, zipIndex, slugs, months, filters.month, filters.period, filters.metric, area.zip, area.borough]);
+  }, [meta, zipCounts, zipIndex, slugs, months, filters.month, filters.metric, area.zip, area.borough]);
 
   const ranked = useMemo(() => topZips(zipStats, zipIndex, filters.borough), [zipStats, zipIndex, filters.borough]);
 

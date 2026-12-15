@@ -578,6 +578,7 @@ const Legend: React.FC<LegendProps> = ({
         zipStats={zipStats}
         breaks={breaks}
         metric={metric}
+        categoryLabel={categoryLabel}
         isLight={isLight}
       />
     </div>
@@ -613,8 +614,9 @@ const DistributionHistogram: React.FC<{
   zipStats: Record<string, ZipStat>;
   breaks: number[];
   metric: Metric;
+  categoryLabel: string;
   isLight: boolean;
-}> = ({ zipStats, breaks, metric, isLight }) => {
+}> = ({ zipStats, breaks, metric, categoryLabel, isLight }) => {
   const [hoveredBin, setHoveredBin] = useState<number | null>(null);
 
   const hist = useMemo(() => {
@@ -667,7 +669,14 @@ const DistributionHistogram: React.FC<{
   const xTicks = [0, 0.25, 0.5, 0.75, 1];
   const axisColor = isLight ? '#cbd5e1' : '#475569';
   const tickTextColor = isLight ? '#64748b' : '#94a3b8';
-  const xAxisLabel = metric === 'rate' ? 'Complaints per 10k residents' : 'Complaints';
+  const isAll = categoryLabel === 'All tracked complaint types';
+  const xAxisLabel = isAll
+    ? metric === 'rate'
+      ? 'Complaints per 10k residents'
+      : 'Complaints'
+    : metric === 'rate'
+    ? `${categoryLabel} per 10k residents`
+    : `${categoryLabel} complaints`;
 
   return (
     <div
