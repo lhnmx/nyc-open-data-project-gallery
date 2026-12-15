@@ -510,7 +510,7 @@ export const Map: React.FC<MapProps> = (props) => {
         isLight={isLight}
         periodLabel={periodLabel}
         categoryLabel={categoryLabel}
-        className={`absolute top-20 right-4 z-20 backdrop-blur-md rounded-xl p-5 shadow-xl border text-xs select-none transition w-[720px] max-w-[calc(100vw-2rem)] ${panelClass}`}
+        className={`absolute top-28 right-3 z-20 backdrop-blur-md rounded-xl p-3.5 shadow-xl border text-xs select-none transition w-[296px] ${panelClass}`}
       />
     </div>
   );
@@ -602,11 +602,11 @@ function colorForValue(value: number, breaks: number[], isLight: boolean): strin
 }
 
 const HIST_BINS = 24;
-const HIST_W = 680;
-const HIST_AXIS_W = 64;
-const HIST_TOP = 16;
-const HIST_PLOT_BOTTOM = 280;
-const HIST_SVG_H = 345;
+const HIST_W = 268;
+const HIST_AXIS_W = 34;
+const HIST_TOP = 6;
+const HIST_PLOT_BOTTOM = 80;
+const HIST_SVG_H = 108;
 const HIST_PLOT_W = HIST_W - HIST_AXIS_W;
 const HIST_PLOT_H = HIST_PLOT_BOTTOM - HIST_TOP;
 
@@ -664,7 +664,7 @@ const DistributionHistogram: React.FC<{
   const { bins, maxCount, xMax, hasOverflow, total } = hist;
   const active = hoveredBin !== null ? bins[hoveredBin] : null;
   const barStep = HIST_PLOT_W / HIST_BINS;
-  const barW = barStep - 3;
+  const barW = barStep - 1.5;
   const yTicks = maxCount >= 2 ? [0, Math.round(maxCount / 2), maxCount] : [0, maxCount];
   const xTicks = [0, 0.25, 0.5, 0.75, 1];
   const axisColor = isLight ? '#cbd5e1' : '#475569';
@@ -680,19 +680,19 @@ const DistributionHistogram: React.FC<{
 
   return (
     <div
-      className={`mt-4 pt-3.5 border-t ${
+      className={`mt-3 pt-2.5 border-t ${
         isLight ? 'border-slate-200/90' : 'border-slate-700/70'
       }`}
     >
-      <div className="flex items-center justify-between text-base mb-3 tabular-nums">
-        <span className={isLight ? 'text-slate-600 font-semibold' : 'text-slate-200 font-semibold'}>
+      <div className="flex items-center justify-between text-[11px] mb-1.5 tabular-nums">
+        <span className={isLight ? 'text-slate-600 font-medium' : 'text-slate-300 font-medium'}>
           {active
             ? active.isOverflow
               ? `${formatValue(active.lo, metric)}+`
               : `${formatValue(active.lo, metric)}–${formatValue(active.hi, metric)}`
             : 'ZIP distribution'}
         </span>
-        <span className="text-slate-400 text-sm">
+        <span className="text-slate-400">
           {active
             ? `${active.count} ${active.count === 1 ? 'ZIP' : 'ZIPs'}`
             : `┆ quantile breaks · ${total} ZIPs`}
@@ -701,18 +701,18 @@ const DistributionHistogram: React.FC<{
 
       <svg
         viewBox={`0 0 ${HIST_W} ${HIST_SVG_H}`}
-        className="w-full h-[345px] overflow-visible block"
+        className="w-full h-[108px] overflow-visible block"
         onMouseLeave={() => setHoveredBin(null)}
       >
         {/* Y-axis label */}
         <text
-          x={14}
+          x={8}
           y={HIST_TOP + HIST_PLOT_H / 2}
           textAnchor="middle"
-          fontSize={13}
+          fontSize={8.5}
           fontWeight={600}
           fill={tickTextColor}
-          transform={`rotate(-90, 14, ${HIST_TOP + HIST_PLOT_H / 2})`}
+          transform={`rotate(-90, 8, ${HIST_TOP + HIST_PLOT_H / 2})`}
         >
           ZIPs
         </text>
@@ -729,24 +729,24 @@ const DistributionHistogram: React.FC<{
                   x2={HIST_W}
                   y2={y}
                   stroke={axisColor}
-                  strokeWidth={1}
-                  strokeDasharray="4 4"
+                  strokeWidth={0.75}
+                  strokeDasharray="2 2"
                   strokeOpacity={0.6}
                 />
               )}
               <line
-                x1={HIST_AXIS_W - 5}
+                x1={HIST_AXIS_W - 3}
                 y1={y}
                 x2={HIST_AXIS_W}
                 y2={y}
                 stroke={axisColor}
-                strokeWidth={1.5}
+                strokeWidth={1}
               />
               <text
-                x={HIST_AXIS_W - 9}
-                y={y + 4.5}
+                x={HIST_AXIS_W - 5}
+                y={y + 3}
                 textAnchor="end"
-                fontSize={13}
+                fontSize={8.5}
                 fill={tickTextColor}
                 className="tabular-nums"
               >
@@ -763,11 +763,11 @@ const DistributionHistogram: React.FC<{
           x2={HIST_AXIS_W}
           y2={HIST_PLOT_BOTTOM}
           stroke={axisColor}
-          strokeWidth={1.5}
+          strokeWidth={1}
         />
 
         {bins.map((b, i) => {
-          const h = b.count > 0 ? Math.max(3, (b.count / maxCount) * HIST_PLOT_H) : 0;
+          const h = b.count > 0 ? Math.max(2, (b.count / maxCount) * HIST_PLOT_H) : 0;
           const x = HIST_AXIS_W + i * barStep;
           const isHovered = hoveredBin === i;
           return (
@@ -783,11 +783,11 @@ const DistributionHistogram: React.FC<{
                   y={HIST_PLOT_BOTTOM - h}
                   width={barW}
                   height={h}
-                  rx={2}
+                  rx={1}
                   fill={b.color}
                   opacity={hoveredBin === null || isHovered ? 1 : 0.45}
                   stroke={isHovered ? (isLight ? '#0f172a' : '#f8fafc') : 'none'}
-                  strokeWidth={isHovered ? 1.5 : 0}
+                  strokeWidth={isHovered ? 1 : 0}
                 />
               )}
             </g>
@@ -801,7 +801,7 @@ const DistributionHistogram: React.FC<{
           x2={HIST_W}
           y2={HIST_PLOT_BOTTOM}
           stroke={axisColor}
-          strokeWidth={1.5}
+          strokeWidth={1}
         />
 
         {/* X-axis ticks & labels */}
@@ -820,15 +820,15 @@ const DistributionHistogram: React.FC<{
                 x1={x}
                 y1={HIST_PLOT_BOTTOM}
                 x2={x}
-                y2={HIST_PLOT_BOTTOM + 5}
+                y2={HIST_PLOT_BOTTOM + 3}
                 stroke={axisColor}
-                strokeWidth={1.5}
+                strokeWidth={1}
               />
               <text
                 x={x}
-                y={HIST_PLOT_BOTTOM + 22}
+                y={HIST_PLOT_BOTTOM + 12}
                 textAnchor={frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle'}
-                fontSize={13}
+                fontSize={8.5}
                 fill={tickTextColor}
                 className="tabular-nums"
               >
@@ -841,9 +841,9 @@ const DistributionHistogram: React.FC<{
         {/* X-axis label */}
         <text
           x={HIST_AXIS_W + HIST_PLOT_W / 2}
-          y={HIST_SVG_H - 4}
+          y={HIST_SVG_H - 2}
           textAnchor="middle"
-          fontSize={13}
+          fontSize={8.5}
           fontWeight={600}
           fill={tickTextColor}
         >
@@ -861,8 +861,8 @@ const DistributionHistogram: React.FC<{
               x2={x}
               y2={HIST_PLOT_BOTTOM}
               stroke={isLight ? '#334155' : '#e2e8f0'}
-              strokeWidth={1.5}
-              strokeDasharray="4 4"
+              strokeWidth={1}
+              strokeDasharray="2 2"
               strokeOpacity={0.65}
               pointerEvents="none"
             />
