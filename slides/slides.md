@@ -54,7 +54,6 @@ themeConfig:
     <div>
       <span class="font-semibold text-stone-900">Minh Le</span> &amp; <span class="font-semibold text-stone-900">Matthew Wolf</span>
     </div>
-    <div class="text-xs text-stone-500">5-minute project overview</div>
   </div>
 </div>
 
@@ -150,7 +149,7 @@ layout: default
     <div class="text-stone-400 font-mono text-sm">→</div>
     <div class="flex-1 p-2.5 rounded bg-white border border-stone-300">
       <div class="text-xs font-semibold text-stone-900">Static Monthly JSONs</div>
-      <div class="text-[11px] text-stone-500 mt-0.5">ZIP counts + 0.002° grid</div>
+      <div class="text-[11px] text-stone-500 mt-0.5">ZIP &amp; borough totals</div>
     </div>
     <div class="text-stone-400 font-mono text-sm">→</div>
     <div class="flex-1 p-2.5 rounded bg-[#1E3A5F] text-white border border-[#1E3A5F]">
@@ -205,19 +204,19 @@ layout: default
   <div class="pt-3 border-t-2 border-stone-500 flex flex-col justify-between">
     <div>
       <div class="text-2xl font-light text-stone-400 font-mono mb-1">03</div>
-      <div class="font-bold text-base text-stone-900 mb-2">Choropleth + Grid</div>
+      <div class="font-bold text-base text-stone-900 mb-2">Choropleth &amp; Drilldown</div>
       <p class="text-xs text-stone-600 leading-relaxed">
-        Switch seamlessly between <strong>MODZCTA Choropleth</strong>, <strong>Heatmap</strong>, and <strong>Cluster</strong> views.
+        <strong>MODZCTA choropleth</strong> paired with borough filtering, ZIP search fly-to, and top-ZIP rankings.
       </p>
     </div>
     <div class="mt-4 pt-2.5 border-t border-stone-200 text-[11px] text-stone-500">
-      Paired with borough/ZIP search, YoY deltas, sparklines, and shareable URL state.
+      Includes YoY deltas, monthly sparklines, dark/light basemaps, and shareable URL state.
     </div>
   </div>
 </div>
 
 <!--
-Three design choices keep the map honest: per-10k population rates (with parks and airports suppressed), a fixed color scale across the entire timeline so seasonal waves are visible, and switching between ZIP choropleth and street-level heatmap/cluster views.
+Three design choices keep the map honest: per-10k population rates (with parks and airports suppressed), a fixed color scale across the entire timeline so seasonal waves are visible, and an interactive MODZCTA choropleth with borough/ZIP drilldown, sparklines, and shareable URLs.
 -->
 
 ---
@@ -321,17 +320,43 @@ layout: default
         Filter by category, borough, ZIP code, metric, and month—and share any view via URL parameters.
       </p>
     </div>
-    <div class="space-y-1.5 text-[11px] text-stone-600 border-t border-stone-300 pt-3 mt-4">
-      <div><strong class="text-stone-800">Frontend:</strong> React 19, TypeScript, MapLibre GL, Tailwind</div>
-      <div><strong class="text-stone-800">Pipeline:</strong> Python, Socrata SoQL (<code>erm2-nwe9</code> &amp; <code>pri4-ifjk</code>)</div>
-    </div>
-    <div class="pt-4 mt-4 border-t border-stone-300 text-sm font-semibold text-[#1E3A5F]">
-      Thank you — Questions?
+    <div class="pt-4 mt-4 border-t border-stone-300 text-xs text-stone-500">
+      Built for the NYC Open Data Project Gallery
     </div>
   </div>
 </div>
 
 <!--
 Finally, a crucial caveat: 311 reflects reporting behavior, not necessarily true underlying incidence. Some neighborhoods call more often, and a small share of requests lack usable ZIP codes.
-Thank you — happy to take questions!
+-->
+
+---
+layout: default
+---
+
+<div class="flex flex-col justify-between h-full py-6">
+  <div class="border-b border-stone-300 pb-3 flex items-center justify-between">
+    <span class="kicker">NYC 311 Explorer</span>
+    <span class="text-xs text-stone-500 font-mono">2020 – 2026</span>
+  </div>
+
+  <div class="my-auto">
+    <h1 class="!text-5xl !font-extrabold !border-none !p-0 !mb-4 text-stone-900">
+      Thank you.
+    </h1>
+    <p class="text-xl text-stone-600 font-normal">
+      Questions?
+    </p>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-stone-300 pt-4 text-sm text-stone-600">
+    <div>
+      <span class="font-semibold text-stone-900">Minh Le</span> &amp; <span class="font-semibold text-stone-900">Matthew Wolf</span>
+    </div>
+    <div class="text-xs text-stone-500">Columbia University EDAV</div>
+  </div>
+</div>
+
+<!--
+Thank you — happy to take any questions!
 -->
