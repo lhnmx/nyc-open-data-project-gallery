@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { Loader2, RotateCcw } from 'lucide-react';
 import { Borough, Metric, ZipStat } from '../types';
@@ -506,10 +506,11 @@ export const Map: React.FC<MapProps> = (props) => {
       <Legend
         metric={metric}
         breaks={breaks}
+        zipStats={zipStats}
         isLight={isLight}
         periodLabel={periodLabel}
         categoryLabel={categoryLabel}
-        className={`absolute top-28 right-3 z-20 backdrop-blur-md rounded-xl p-3 shadow-xl border text-xs select-none transition max-w-[240px] ${panelClass}`}
+        className={`absolute top-28 right-3 z-20 backdrop-blur-md rounded-xl p-3.5 shadow-xl border text-xs select-none transition w-[296px] ${panelClass}`}
       />
     </div>
   );
@@ -522,6 +523,7 @@ export const Map: React.FC<MapProps> = (props) => {
 interface LegendProps {
   metric: Metric;
   breaks: number[];
+  zipStats: Record<string, ZipStat>;
   isLight: boolean;
   periodLabel: string;
   categoryLabel: string;
@@ -531,6 +533,7 @@ interface LegendProps {
 const Legend: React.FC<LegendProps> = ({
   metric,
   breaks,
+  zipStats,
   isLight,
   periodLabel,
   categoryLabel,
@@ -570,6 +573,13 @@ const Legend: React.FC<LegendProps> = ({
           label={metric === 'rate' ? 'Non-residential / too few residents' : 'Non-residential area'}
         />
       </div>
+
+      <DistributionHistogram
+        zipStats={zipStats}
+        breaks={breaks}
+        metric={metric}
+        isLight={isLight}
+      />
     </div>
   );
 };
@@ -580,3 +590,276 @@ const LegendRow: React.FC<{ color: string; label: string }> = ({ color, label })
     <span className="text-[11px]">{label}</span>
   </div>
 );
+
+function colorForValue(value: number, breaks: number[], isLight: boolean): string {
+  if (value <= 0) return zeroColor(isLight);
+  const colors = classColors(breaks);
+  for (let i = 0; i < breaks.length; i++) {
+    if (value < breaks[i]) return colors[i];
+  }
+  return colors[colors.length - 1];
+}
+
+const HIST_BINS = 24;
+const HIST_W = 268;
+const HIST_AXIS_W = 34;
+const HIST_TOP = 6;
+const HIST_PLOT_BOTTOM = 80;
+const HIST_SVG_H = 108;
+const HIST_PLOT_W = HIST_W - HIST_AXIS_W;
+const HIST_PLOT_H = HIST_PLOT_BOTTOM - HIST_TOP;
+
+const DistributionHistogram: React.FC<{
+  zipStats: Record<string, ZipStat>;
+  breaks: number[];
+  metric: Metric;
+  isLight: boolean;
+}> = ({ zipStats, breaks, metric, isLight }) => {
+  const [hoveredBin, setHoveredBin] = useState<number | null>(null);
+
+  const hist = useMemo(() => {
+    const values = Object.values(zipStats)
+      .map((s) => s.value)
+      .filter((v): v is number => v !== null)
+      .sort((a, b) => a - b);
+
+    if (values.length === 0) return null;
+    const maxVal = values[values.length - 1];
+    if (maxVal <= 0) return null;
+
+    const lastBreak = breaks.length > 0 ? breaks[breaks.length - 1] : maxVal;
+    const p95 = values[Math.min(values.length - 1, Math.floor(0.95 * values.length))];
+    // Cap extreme right tails so the lower quantile classes stay legible; extra values go into the last bin.
+    const cap = Math.max(lastBreak * 2.4, p95 * 1.15);
+    const hasOverflow = maxVal > cap;
+    const xMax = hasOverflow ? cap : maxVal;
+    const binWidth = xMax / HIST_BINS;
+
+    const bins = Array.from({ length: HIST_BINS }, (_, i) => {
+      const lo = i * binWidth;
+      const hi = (i + 1) * binWidth;
+      const mid = (lo + hi) / 2;
+      return {
+        lo,
+        hi,
+        color: colorForValue(mid, breaks, isLight),
+        count: 0,
+        isOverflow: hasOverflow && i === HIST_BINS - 1,
+      };
+    });
+
+    for (const v of values) {
+      const idx = Math.min(HIST_BINS - 1, Math.max(0, Math.floor(v / binWidth)));
+      bins[idx].count += 1;
+    }
+
+    const maxCount = Math.max(1, ...bins.map((b) => b.count));
+    return { bins, maxCount, xMax, hasOverflow, total: values.length };
+  }, [zipStats, breaks, isLight]);
+
+  if (!hist) return null;
+
+  const { bins, maxCount, xMax, hasOverflow, total } = hist;
+  const active = hoveredBin !== null ? bins[hoveredBin] : null;
+  const barStep = HIST_PLOT_W / HIST_BINS;
+  const barW = barStep - 1.5;
+  const yTicks = maxCount >= 2 ? [0, Math.round(maxCount / 2), maxCount] : [0, maxCount];
+  const xTicks = [0, 0.25, 0.5, 0.75, 1];
+  const axisColor = isLight ? '#cbd5e1' : '#475569';
+  const tickTextColor = isLight ? '#64748b' : '#94a3b8';
+  const xAxisLabel = metric === 'rate' ? 'Complaints per 10k residents' : 'Complaints';
+
+  return (
+    <div
+      className={`mt-3 pt-2.5 border-t ${
+        isLight ? 'border-slate-200/90' : 'border-slate-700/70'
+      }`}
+    >
+      <div className="flex items-center justify-between text-[11px] mb-1.5 tabular-nums">
+        <span className={isLight ? 'text-slate-600 font-medium' : 'text-slate-300 font-medium'}>
+          {active
+            ? active.isOverflow
+              ? `${formatValue(active.lo, metric)}+`
+              : `${formatValue(active.lo, metric)}–${formatValue(active.hi, metric)}`
+            : 'ZIP distribution'}
+        </span>
+        <span className="text-slate-400">
+          {active
+            ? `${active.count} ${active.count === 1 ? 'ZIP' : 'ZIPs'}`
+            : `┆ quantile breaks · ${total} ZIPs`}
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${HIST_W} ${HIST_SVG_H}`}
+        className="w-full h-[108px] overflow-visible block"
+        onMouseLeave={() => setHoveredBin(null)}
+      >
+        {/* Y-axis label */}
+        <text
+          x={8}
+          y={HIST_TOP + HIST_PLOT_H / 2}
+          textAnchor="middle"
+          fontSize={8.5}
+          fontWeight={600}
+          fill={tickTextColor}
+          transform={`rotate(-90, 8, ${HIST_TOP + HIST_PLOT_H / 2})`}
+        >
+          ZIPs
+        </text>
+
+        {/* Y-axis ticks & horizontal gridlines */}
+        {yTicks.map((tick) => {
+          const y = HIST_PLOT_BOTTOM - (tick / maxCount) * HIST_PLOT_H;
+          return (
+            <g key={tick}>
+              {tick > 0 && (
+                <line
+                  x1={HIST_AXIS_W}
+                  y1={y}
+                  x2={HIST_W}
+                  y2={y}
+                  stroke={axisColor}
+                  strokeWidth={0.75}
+                  strokeDasharray="2 2"
+                  strokeOpacity={0.6}
+                />
+              )}
+              <line
+                x1={HIST_AXIS_W - 3}
+                y1={y}
+                x2={HIST_AXIS_W}
+                y2={y}
+                stroke={axisColor}
+                strokeWidth={1}
+              />
+              <text
+                x={HIST_AXIS_W - 5}
+                y={y + 3}
+                textAnchor="end"
+                fontSize={8.5}
+                fill={tickTextColor}
+                className="tabular-nums"
+              >
+                {tick}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Vertical axis */}
+        <line
+          x1={HIST_AXIS_W}
+          y1={HIST_TOP}
+          x2={HIST_AXIS_W}
+          y2={HIST_PLOT_BOTTOM}
+          stroke={axisColor}
+          strokeWidth={1}
+        />
+
+        {bins.map((b, i) => {
+          const h = b.count > 0 ? Math.max(2, (b.count / maxCount) * HIST_PLOT_H) : 0;
+          const x = HIST_AXIS_W + i * barStep;
+          const isHovered = hoveredBin === i;
+          return (
+            <g
+              key={i}
+              onMouseEnter={() => setHoveredBin(i)}
+              className="cursor-crosshair"
+            >
+              <rect x={x} y={HIST_TOP} width={barStep} height={HIST_PLOT_H} fill="transparent" />
+              {h > 0 && (
+                <rect
+                  x={x}
+                  y={HIST_PLOT_BOTTOM - h}
+                  width={barW}
+                  height={h}
+                  rx={1}
+                  fill={b.color}
+                  opacity={hoveredBin === null || isHovered ? 1 : 0.45}
+                  stroke={isHovered ? (isLight ? '#0f172a' : '#f8fafc') : 'none'}
+                  strokeWidth={isHovered ? 1 : 0}
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {/* X-axis line */}
+        <line
+          x1={HIST_AXIS_W}
+          y1={HIST_PLOT_BOTTOM}
+          x2={HIST_W}
+          y2={HIST_PLOT_BOTTOM}
+          stroke={axisColor}
+          strokeWidth={1}
+        />
+
+        {/* X-axis ticks & labels */}
+        {xTicks.map((frac) => {
+          const x = HIST_AXIS_W + frac * HIST_PLOT_W;
+          const val = frac * xMax;
+          const label =
+            frac === 0
+              ? '0'
+              : frac === 1 && hasOverflow
+              ? `${formatValue(val, metric)}+`
+              : formatValue(val, metric);
+          return (
+            <g key={frac}>
+              <line
+                x1={x}
+                y1={HIST_PLOT_BOTTOM}
+                x2={x}
+                y2={HIST_PLOT_BOTTOM + 3}
+                stroke={axisColor}
+                strokeWidth={1}
+              />
+              <text
+                x={x}
+                y={HIST_PLOT_BOTTOM + 12}
+                textAnchor={frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle'}
+                fontSize={8.5}
+                fill={tickTextColor}
+                className="tabular-nums"
+              >
+                {label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* X-axis label */}
+        <text
+          x={HIST_AXIS_W + HIST_PLOT_W / 2}
+          y={HIST_SVG_H - 2}
+          textAnchor="middle"
+          fontSize={8.5}
+          fontWeight={600}
+          fill={tickTextColor}
+        >
+          {xAxisLabel}
+        </text>
+
+        {breaks.map((b) => {
+          if (b <= 0 || b >= xMax) return null;
+          const x = HIST_AXIS_W + (b / xMax) * HIST_PLOT_W;
+          return (
+            <line
+              key={b}
+              x1={x}
+              y1={HIST_TOP}
+              x2={x}
+              y2={HIST_PLOT_BOTTOM}
+              stroke={isLight ? '#334155' : '#e2e8f0'}
+              strokeWidth={1}
+              strokeDasharray="2 2"
+              strokeOpacity={0.65}
+              pointerEvents="none"
+            />
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
